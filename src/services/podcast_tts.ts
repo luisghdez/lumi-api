@@ -1,20 +1,4 @@
-import OpenAI from "openai";
-
-const openai = new OpenAI();
-
-/**
- * OpenAI TTS voice types
- */
-type OpenAIVoice =
-  | "alloy"
-  | "ash"
-  | "coral"
-  | "echo"
-  | "fable"
-  | "onyx"
-  | "nova"
-  | "sage"
-  | "shimmer";
+import { generateRealtimeTtsMp3, RealtimeTtsVoice } from "./realtimeTts";
 
 /**
  * Podcast speaker types
@@ -26,7 +10,7 @@ export type PodcastSpeaker = "Host A" | "Host B";
  * Host A (Male): echo - analytical but witty
  * Host B (Female): shimmer - curious, light-hearted
  */
-const PODCAST_VOICES: Record<PodcastSpeaker, OpenAIVoice> = {
+const PODCAST_VOICES: Record<PodcastSpeaker, RealtimeTtsVoice> = {
   "Host A": "echo",      // Male voice
   "Host B": "shimmer",   // Female voice - try this instead of ash
 };
@@ -67,14 +51,7 @@ export async function generatePodcastTtsAudio(
   try {
     console.log(`🎙️ Generating TTS for ${speaker} (voice: ${voice})...`);
 
-    const response = await openai.audio.speech.create({
-      model: "gpt-4o-mini-tts",
-      voice,
-      input: text,
-      instructions,
-    });
-
-    const buffer = Buffer.from(await response.arrayBuffer());
+    const buffer = await generateRealtimeTtsMp3(text, voice, instructions);
     const duration = Date.now() - startTime;
     
     console.log(`✅ Generated ${speaker} audio in ${duration}ms (${buffer.length} bytes)`);
@@ -88,7 +65,7 @@ export async function generatePodcastTtsAudio(
 /**
  * Helper: Get the voice ID for a speaker (for debugging/logging)
  */
-export function getVoiceForSpeaker(speaker: PodcastSpeaker): OpenAIVoice {
+export function getVoiceForSpeaker(speaker: PodcastSpeaker): RealtimeTtsVoice {
   return PODCAST_VOICES[speaker];
 }
 
