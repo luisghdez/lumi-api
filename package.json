@@ -8,7 +8,8 @@
     "build": "npm install && tsc",
     "start": "node dist/server.js",
     "evaluate:review": "ts-node src/scripts/evaluateReviewAssessments.ts",
-    "verify:talk-config": "ts-node src/scripts/verifyTalkConfig.ts"
+    "verify:talk-config": "ts-node src/scripts/verifyTalkConfig.ts",
+    "test:realtime-tts": "node --test -r ts-node/register tests/realtimeTts.test.cjs"
   },
   "keywords": [],
   "author": "",
@@ -16,6 +17,7 @@
   "dependencies": {
     "@fastify/cors": "^11.0.0",
     "@fastify/multipart": "^9.0.3",
+    "@jambonz/lamejs": "1.2.2",
     "@qdrant/js-client-rest": "^1.14.1",
     "@types/luxon": "^3.7.1",
     "dotenv": "^16.4.7",
@@ -35,6 +37,7 @@
     "secure-json-parse": "^2.7.0",
     "typescript": "^5.7.3",
     "uuid": "^11.1.0",
+    "ws": "^8.23.1",
     "zod": "^3.24.2"
   },
   "devDependencies": {
@@ -43,6 +46,7 @@
     "@types/node": "^22.13.13",
     "@types/pdf-parse": "^1.1.4",
     "@types/uuid": "^10.0.0",
+    "@types/ws": "^8.18.2",
     "nodemon": "^3.1.9",
     "ts-node": "^10.9.2"
   }
