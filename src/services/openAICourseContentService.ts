@@ -1,3 +1,4 @@
+import { LUNA_CHAT_OPTIONS } from "../config/lunaChatModel";
 import OpenAI from "openai";
 import { zodResponseFormat } from "openai/helpers/zod";
 import { z } from "zod/v3";
@@ -141,7 +142,7 @@ export async function openAiCourseContent(extractedText: string) {
     console.log(`⏱️ Starting OpenAI content generation (${extractedText.length} chars, ~${Math.ceil(extractedText.length/4)} tokens)`);
     
     const completion = await openai.chat.completions.parse({
-      model: "gpt-4.1-mini",
+      ...LUNA_CHAT_OPTIONS,
       messages: [
         { role: "system", content: promptInstructions },
         { role: "user", content: extractedText },
@@ -188,7 +189,7 @@ export async function generateMarkdownSummaryFromTerms(terms: string[]) {
   console.log(`⏱️ Starting enhanced summary generation for ${terms.length} terms`);
 
   const completion = await openai.chat.completions.parse({
-    model: "gpt-4.1-mini",
+    ...LUNA_CHAT_OPTIONS,
     messages: [
       { role: "system", content: "You generate course titles, categorize subjects, and create readable Markdown summaries for students. Choose the most appropriate subject from the predefined list." },
       { role: "user", content: prompt },

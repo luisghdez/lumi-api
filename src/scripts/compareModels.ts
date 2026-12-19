@@ -4,27 +4,15 @@
  * Runs the same AP unit through multiple OpenAI models and saves the outputs
  * side by side so you can inspect quality before committing to full generation.
  *
- * Usage:
- *   npx ts-node src/scripts/compareModels.ts
+ * With a non-production OpenAI key:
+ *   npx ts-node src/scripts/compareModels.ts --subject "AP Chemistry" --unit 1 --model gpt-6-luna
  *
- *   # Compare a specific subject / unit
- *   npx ts-node src/scripts/compareModels.ts --subject "AP Statistics" --unit 4
- *
- * Outputs:
- *   src/scripts/output/model-comparison/
- *     summary.md            ← timing + cost table you can open immediately
- *     gpt-4.1-mini/
- *       lessons.json
- *       note.md
- *     gpt-4.1/
- *       lessons.json
- *       note.md
- *     gpt-5/
- *       lessons.json
- *       note.md
+ * Writes only to a new temporary comparison directory. The checked-in
+ * output/model-comparison/summary.md is the historical GPT-4.x baseline.
  */
 
-import "../config/firebaseConfig";
+import { LUNA_CHAT_MODEL, LUNA_CHAT_OPTIONS } from "../config/lunaChatModel";
+import { tmpdir } from "node:os";
 import * as fs from "fs";
 import * as path from "path";
 import OpenAI from "openai";
@@ -37,8 +25,6 @@ dotenv.config();
 
 // ─── Config ──────────────────────────────────────────────────────────────────
 
-const OUTPUT_DIR = path.join(__dirname, "output/model-comparison");
-
 interface ModelConfig {
   id: string;
   label: string;
@@ -47,9 +33,8 @@ interface ModelConfig {
 }
 
 const MODELS: ModelConfig[] = [
-  { id: "gpt-4.1-mini",  label: "gpt-4.1-mini (baseline)", inputPricePerMillion: 0.40, outputPricePerMillion:  1.60 },
+  { id: LUNA_CHAT_MODEL, label: LUNA_CHAT_MODEL, inputPricePerMillion: 0.10, outputPricePerMillion: 0.50 },
   { id: "gpt-5.4-mini",  label: "gpt-5.4-mini",            inputPricePerMillion: 0.75, outputPricePerMillion:  4.50 },
-  { id: "gpt-4.1",       label: "gpt-4.1",                 inputPricePerMillion: 2.00, outputPricePerMillion:  8.00 },
   { id: "gpt-5.4",       label: "gpt-5.4",                 inputPricePerMillion: 2.50, outputPricePerMillion: 15.00 },
   { id: "gpt-5.5",       label: "gpt-5.5 (flagship)",      inputPricePerMillion: 5.00, outputPricePerMillion: 30.00 },
 ];
@@ -111,7 +96,7 @@ Requirements:
 - Avoid trivial or overly basic questions — target AP exam difficulty.`;
 
   const completion = await openai.chat.completions.parse({
-    model,
+    ...(model === LUNA_CHAT_MODEL ? LUNA_CHAT_OPTIONS : { model }),
     messages: [
       { role: "system", content: "You generate structured AP exam study content. All content must be factually accurate and AP-level." },
       { role: "user",   content: prompt },
@@ -169,16 +154,12 @@ Checkbox list (- [ ] ...) of 6-8 things the student should be able to do after t
 RULES: Bold key terms. LaTeX for all math. Mermaid diagrams must be dark-mode safe (no colours). 600-1200 words.`;
 
   const createParams: OpenAI.Chat.ChatCompletionCreateParamsNonStreaming = {
-    model,
+    ...(model === LUNA_CHAT_MODEL ? LUNA_CHAT_OPTIONS : { model }),
     messages: [
       { role: "system", content: "You create highly visual, structured AP study guides in Markdown. Use tables, Mermaid diagrams, LaTeX, and clear section structure." },
       { role: "user",   content: prompt },
     ],
   };
-  // gpt-5.x and newer only accept the default temperature
-  if (!model.startsWith("gpt-5")) {
-    createParams.temperature = 0.3;
-  }
   createParams.max_completion_tokens = MAX_NOTE_TOKENS;
   const response = await openai.chat.completions.create(createParams);
 
@@ -342,11 +323,7 @@ function renderSummary(
   lines.push("");
   lines.push("## Recommendation");
   lines.push("");
-  lines.push("Review the note.md and lessons.json files in each model folder, then run generation with your chosen model:");
-  lines.push("");
-  lines.push("```bash");
-  lines.push("npx ts-node src/scripts/generateAPContent.ts --model gpt-4.1 --force");
-  lines.push("```");
+  lines.push("Review note.md and lessons.json in this report, plus the checked-in historical baseline. This script does not generate, seed, or overwrite catalog content.");
 
   return lines.join("\n");
 }
@@ -356,17 +333,20 @@ function renderSummary(
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
 
-  const subjectArg = args.find((a) => a.startsWith("--subject="))?.slice("--subject=".length)
-    ?? (args[args.indexOf("--subject") + 1] && !args[args.indexOf("--subject") + 1].startsWith("--")
-        ? args[args.indexOf("--subject") + 1]
-        : undefined)
-    ?? "AP Chemistry";
-
-  const unitArg = parseInt(
-    args.find((a) => a.startsWith("--unit="))?.slice("--unit=".length) ??
-    (args[args.indexOf("--unit") + 1] ?? "1"),
-    10
-  );
+  const flag = (name: string): string | undefined => {
+    const equalsArg = args.find(arg => arg.startsWith(name + "="));
+    if (equalsArg) return equalsArg.slice(name.length + 1);
+    const i = args.indexOf(name);
+    if (i < 0) return undefined;
+    const value = args[i + 1];
+    if (!value || value.startsWith("--")) throw new Error(name + " requires a value");
+    return value;
+  };
+  const subjectArg = flag("--subject") ?? "AP Chemistry";
+  const unitArg = Number(flag("--unit") ?? 1);
+  const modelArg = flag("--model");
+  const models = modelArg === undefined ? MODELS : MODELS.filter(model => model.id === modelArg);
+  if (models.length === 0) throw new Error("Unknown comparison model: " + modelArg);
 
   const exam = AP_CATALOG.find((e) => e.apSubject.toLowerCase() === subjectArg.toLowerCase());
   if (!exam) {
@@ -381,11 +361,11 @@ async function main(): Promise<void> {
   }
 
   console.log(`\n🔬 Comparing models for: ${exam.apSubject} · Unit ${unit.unitNumber}: ${unit.unitName}`);
-  console.log(`   Models: ${MODELS.map((m) => m.id).join(", ")}\n`);
+  console.log(`   Models: ${models.map((m) => m.id).join(", ")}\n`);
 
   // Run all models concurrently
   const results = await Promise.all(
-    MODELS.map(async (config) => {
+    models.map(async (config) => {
       const t0 = Date.now();
       process.stdout.write(`  ⏳ ${config.label}...`);
       const result = await runModel(config, exam.apSubject, unit.unitNumber, unit.unitName, unit.description);
@@ -399,27 +379,27 @@ async function main(): Promise<void> {
   );
 
   // Write outputs
-  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+  const outputDir = fs.mkdtempSync(path.join(tmpdir(), "lumi-model-comparison-"));
 
   for (const r of results) {
     if (r.error) continue;
-    const modelDir = path.join(OUTPUT_DIR, r.model.id);
+    const modelDir = path.join(outputDir, r.model.id);
     fs.mkdirSync(modelDir, { recursive: true });
     fs.writeFileSync(path.join(modelDir, "lessons.json"), JSON.stringify(r.lessons, null, 2), "utf8");
     fs.writeFileSync(path.join(modelDir, "note.md"),      r.note, "utf8");
   }
 
   const summary = renderSummary(results, exam.apSubject, unit.unitNumber, unit.unitName);
-  const summaryPath = path.join(OUTPUT_DIR, "summary.md");
+  const summaryPath = path.join(outputDir, "summary.md");
   fs.writeFileSync(summaryPath, summary, "utf8");
 
-  console.log(`\n📁 Results saved to: ${path.relative(process.cwd(), OUTPUT_DIR)}/`);
+  console.log(`\n📁 Results saved to: ${path.relative(process.cwd(), outputDir)}/`);
   console.log(`   Open summary.md to see the cost + quality table.`);
 
   // Print the summary inline too
   console.log("\n" + summary);
 
-  process.exit(0);
+  if (results.some(result => result.error)) process.exitCode = 1;
 }
 
 main().catch((err) => {
