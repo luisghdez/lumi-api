@@ -69,10 +69,10 @@ Current score: ${currentScore}. Only increase, never decrease. Be generous if th
     ] as ChatCompletionMessageParam[];
 
     const response = await openai.chat.completions.parse({
-      model: "gpt-4.1-nano",
+      model: "gpt-6-luna",
+      reasoning_effort: "none",
       messages,
-      max_tokens: 150,
-      temperature: 0.3, // Lower temperature for more consistent grading
+      max_completion_tokens: 150,
       response_format: zodResponseFormat(gradingResponseSchema, "gradingResponse"),
     });
 
@@ -160,10 +160,10 @@ Stay focused ONLY on ${focusTerm}. Keep it 2-3 sentences, encouraging and specif
     ] as ChatCompletionMessageParam[];
 
     const response = await openai.chat.completions.parse({
-      model: "gpt-4.1-nano",
+      model: "gpt-6-luna",
+      reasoning_effort: "none",
       messages,
-      max_tokens: 200,
-      temperature: 0.7,
+      max_completion_tokens: 200,
       response_format: zodResponseFormat(feedbackResponseSchema, "feedbackResponse"),
     });
 
