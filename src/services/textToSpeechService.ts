@@ -1,8 +1,6 @@
-import OpenAI from "openai";
 import { ElevenLabsClient } from "elevenlabs";
 
-// Instantiate your OpenAI client
-const openai = new OpenAI();
+import { generateRealtimeTtsMp3 } from "./realtimeTts";
 
 // Instantiate your ElevenLabs client.
 // Replace "YOUR_API_KEY" with your actual API key or load it from an environment variable.
@@ -18,20 +16,14 @@ export async function generateTtsAudioBuffer(text: string): Promise<Buffer> {
   const instructions = "Delivery: Naturally conversational and relaxed, like a cool friend sharing a funny story that just happened. Pacing is lively but not rushed, with smooth pauses for effect and the occasional amused chuckle or subtle sarcasm to keep it engaging.\n\nVoice: Witty, warm, and laid-back — like someone who’s quick with a clever line but never tries too hard. The kind of person you’d love to grab coffee with because they always have something funny or surprising to say.\n\nTone: Casual and playful with a “you won’t believe this” vibe. More smirking than shouting — it feels like they’re letting you in on something funny rather than performing for a crowd.\n\nPronunciation: Clear and expressive, with natural flow. Words might run together slightly when they get excited, but it’s never sloppy — just part of the charm. Emphasis lands where it matters most, especially for jokes or punchlines, but always feels chill and effortless.";
 
   try {
-    // Call the OpenAI TTS endpoint
-    const mp3Response = await openai.audio.speech.create({
-      model: "gpt-4o-mini-tts", 
-      voice: "echo",
-      input: text,
-      instructions: instructions,
-    });
+    const mp3Response = await generateRealtimeTtsMp3(text, "echo", instructions);
 
     const endTime = Date.now(); // Record end time
     const duration = endTime - startTime; // Calculate duration in milliseconds
 
     console.log(`TTS generation with OpenAI took ${duration}ms`); // Log the time taken
 
-    return Buffer.from(await mp3Response.arrayBuffer());
+    return mp3Response;
 
   } catch (err) {
     console.error("Error generating TTS audio with OpenAI:", err);
