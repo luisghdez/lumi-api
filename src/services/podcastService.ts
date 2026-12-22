@@ -1,3 +1,4 @@
+import { LUNA_CHAT_OPTIONS } from "../config/lunaChatModel";
 import OpenAI from "openai";
 import { db, admin } from "../config/firebaseConfig";
 import { generatePodcastTtsAudio } from "./podcast_tts";
@@ -108,8 +109,7 @@ ${courseText}
   `.trim();
 
   const completion = await openai.chat.completions.create({
-    model: "gpt-4o",
-    temperature: 0.95, // Higher creativity for more natural, varied dialogue
+    ...LUNA_CHAT_OPTIONS,
     messages: [
       { 
         role: "system", 
@@ -414,8 +414,7 @@ Return valid JSON:
   console.log(`❓ Question: "${userQuestion}"`);
   
   const completion = await openai.chat.completions.create({
-    model: "gpt-4o",
-    temperature: 0.9, // Natural, varied responses
+    ...LUNA_CHAT_OPTIONS,
     messages: [
       { 
         role: "system", 
@@ -598,8 +597,7 @@ Return valid JSON:
   console.log(`\n📞 Generating ephemeral call-in response for "${segmentTopic}"...`);
 
   const completion = await openai.chat.completions.create({
-    model: "gpt-4o",
-    temperature: 0.9,
+    ...LUNA_CHAT_OPTIONS,
     messages: [
       {
         role: "system",

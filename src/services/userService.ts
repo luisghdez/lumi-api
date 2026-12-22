@@ -1,4 +1,4 @@
-import { db } from "../config/firebaseConfig";
+import { admin, db } from "../config/firebaseConfig";
 import { checkStreakOnLogin } from "./streakService";
 
 interface UserData {
@@ -21,35 +21,36 @@ interface UserProfileData {
 export async function createFireStoreUser(uid: string, data: UserProfileData) {
     try {
       const userRef = db.collection("users").doc(uid);
-      const docSnap = await userRef.get();
-      
-      if (!docSnap.exists) {
-        // Create a new doc for this user if it doesn't exist
-        await userRef.set({
-          email: data.email || "",
-          name: data.name || "",
-          emailLower: data.email?.toLowerCase() || "",
-          nameLower: data.name?.toLowerCase() || "",
-          profilePicture: data.profilePicture || "default",
-          timezone: data.timezone || "UTC",
-          hasCompletedOnboarding: data.hasCompletedOnboarding ?? false,
-          onboardingCourseIds: [],
+      await db.runTransaction(async tx => {
+        const docSnap = await tx.get(userRef);
+        if (!docSnap.exists) {
+          // Create a new doc for this user if it doesn't exist
+          tx.create(userRef, {
+            email: data.email || "",
+            name: data.name || "",
+            emailLower: data.email?.toLowerCase() || "",
+            nameLower: data.name?.toLowerCase() || "",
+            profilePicture: data.profilePicture || "default",
+            timezone: data.timezone || "UTC",
+            hasCompletedOnboarding: data.hasCompletedOnboarding ?? false,
+            onboardingCourseIds: [],
 
-          // New fields for freemium control
-          isPremium: false,
-          courseSlotsUsed: 0,
-          maxCourseSlots: 2,
+            // New fields for freemium control
+            isPremium: false,
+            courseSlotsUsed: 0,
+            maxCourseSlots: 2,
   
-          // Gamification
-          xpCount: 0,
-          streakCount: 0,
-          createdAt: new Date().toISOString(),
-        });
-        console.log(`✅ Created user doc for UID: ${uid}`);
-      } else {
-        console.log(`ℹ️ User doc for UID: ${uid} already exists. No action taken.`);
-        // (Optional) You could update any missing fields if needed
-      }
+            // Gamification
+            xpCount: 0,
+            streakCount: 0,
+            createdAt: new Date().toISOString(),
+          });
+          console.log(`✅ Created user doc for UID: ${uid}`);
+        } else {
+          console.log(`ℹ️ User doc for UID: ${uid} already exists. No action taken.`);
+          // (Optional) You could update any missing fields if needed
+        }
+      });
     } catch (error) {
       console.error("🔥 Error in ensureUserExists:", error);
       throw error;
@@ -152,13 +153,28 @@ export async function createFireStoreUser(uid: string, data: UserProfileData) {
 
   export async function updateFcmTokenForUser(uid: string, fcmToken: string): Promise<void> {
     try {
-      const userRef = db.collection("users").doc(uid);
-      await userRef.update({
-        fcmToken,
-      });
+      // A device token belongs to whoever is signed in on that device now. Unlink it from
+      // previous accounts so the device doesn't receive every account's pushes.
+      const holders = await db.collection("users").where("fcmToken", "==", fcmToken).get();
+      const batch = db.batch();
+      holders.docs
+        .filter((doc) => doc.id !== uid)
+        .forEach((doc) => batch.update(doc.ref, { fcmToken: admin.firestore.FieldValue.delete() }));
+      batch.update(db.collection("users").doc(uid), { fcmToken });
+      await batch.commit();
       console.log(`✅ FCM token updated for user ${uid}`);
     } catch (error) {
       console.error("❌ Error updating FCM token:", error);
       throw error;
     }
   }
+
+  /** Called on sign-out. Only clears the token if it is still this device's token. */
+  export async function removeFcmTokenForUser(uid: string, fcmToken: string): Promise<void> {
+    const userRef = db.collection("users").doc(uid);
+    const snap = await userRef.get();
+    if (snap.exists && snap.get("fcmToken") === fcmToken) {
+      await userRef.update({ fcmToken: admin.firestore.FieldValue.delete() });
+    }
+  }
+

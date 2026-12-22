@@ -9,8 +9,15 @@ async function main() {
   if (!["localhost", "127.0.0.1"].includes(origin.hostname)) {
     throw new Error("Activation verification must target a local API.");
   }
-  if (!process.env.FIRESTORE_EMULATOR_HOST && process.env.LUMI_ACTIVATION_TEST_ALLOW_REMOTE !== "1") {
-    throw new Error("Set LUMI_ACTIVATION_TEST_ALLOW_REMOTE=1 to use a disposable QA account in the configured Firebase project.");
+  const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST;
+  const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+  const loopback = (value: string | undefined) => !!value && /^(127\.0\.0\.1|localhost):\d+$/.test(value);
+  if (firestoreHost || authHost) {
+    if (!loopback(firestoreHost) || !loopback(authHost)) {
+      throw new Error("Verification with emulators requires both Firestore and Auth loopback hosts; refusing mixed cloud/emulator access.");
+    }
+  } else if (process.env.LUMI_ACTIVATION_TEST_ALLOW_REMOTE !== "1") {
+    throw new Error("Explicit authorization is required for a disposable QA account in the configured remote Firebase project.");
   }
   const uid = `qa-activation-${randomUUID()}`;
   const userRef = db.collection("users").doc(uid);
@@ -32,9 +39,10 @@ async function main() {
     // No real learner account is used or modified.
     await auth.createUser({ uid });
     const customToken = await auth.createCustomToken(uid);
-    const apiKey = process.env.FIREBASE_WEB_API_KEY;
+    const apiKey = process.env.FIREBASE_WEB_API_KEY || (authHost ? "emulator-only" : undefined);
     assert.ok(apiKey, "FIREBASE_WEB_API_KEY is required (Firebase public client configuration)");
-    const authResponse = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${apiKey}`, {
+    const authOrigin = authHost ? `http://${authHost}/identitytoolkit.googleapis.com` : "https://identitytoolkit.googleapis.com";
+    const authResponse = await fetch(`${authOrigin}/v1/accounts:signInWithCustomToken?key=${encodeURIComponent(apiKey)}`, {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: customToken, returnSecureToken: true }),
     });

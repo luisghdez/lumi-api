@@ -3,12 +3,13 @@
  * REVIEW_ASSESSMENT_MODEL. This makes live API calls only with an explicit flag.
  *
  * Example:
- *   npm run evaluate:review -- --models gpt-4.1-nano,gpt-5.6-luna --confirm-live-run
+ *   npm run evaluate:review -- --models gpt-6-luna,gpt-5.6-luna --confirm-live-run
  */
 import dotenv from "dotenv";
 import * as fs from "fs";
 import * as path from "path";
 import { REVIEW_EVALUATION_CASES, ReviewEvaluationCase } from "../data/reviewEvaluationCases";
+import { DEFAULT_REVIEW_ASSESSMENT_MODEL, isRetiredReviewModel } from "../services/reviewAssessmentModel";
 
 dotenv.config();
 
@@ -19,7 +20,7 @@ const OUTPUT_ROOT = path.join(__dirname, "output/review-evaluations");
 const PRICING: Record<string, { input: number; output: number }> = {
   // USD per one million text tokens. Reconfirm against official pricing before
   // interpreting a report as a production budget commitment.
-  "gpt-4.1-nano": { input: 0.10, output: 0.40 },
+  "gpt-6-luna": { input: 0.10, output: 0.50 },
   "gpt-5.6-luna": { input: 0.20, output: 1.20 },
 };
 
@@ -186,10 +187,11 @@ async function main(): Promise<void> {
     throw new Error("OPENAI_API_KEY is required to run the live evaluation.");
   }
 
-  const models = (argValue("--models") || "gpt-4.1-nano,gpt-5.6-luna")
+  const models = (argValue("--models") || DEFAULT_REVIEW_ASSESSMENT_MODEL)
     .split(",")
     .map((model) => model.trim())
     .filter(Boolean);
+  if (models.some(isRetiredReviewModel)) throw new Error("Retired assessment model; select a supported model.");
   const limitText = argValue("--limit");
   const limit = limitText ? Number.parseInt(limitText, 10) : REVIEW_EVALUATION_CASES.length;
   if (!Number.isInteger(limit) || limit < 1) throw new Error("--limit must be a positive integer");

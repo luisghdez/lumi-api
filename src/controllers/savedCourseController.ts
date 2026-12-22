@@ -38,7 +38,7 @@ export const markLessonCompletedController = async (
 
     // Extract courseId and lessonId from the URL parameters
     const { courseId, lessonId } = request.params as { courseId: string; lessonId: string };
-    if (!courseId || !lessonId) {
+    if (!courseId || !lessonId || !/^[a-zA-Z0-9_-]{1,128}$/.test(lessonId)) {
       return reply.status(400).send({ error: "Missing courseId or lessonId parameter" });
     }
 
@@ -49,7 +49,7 @@ export const markLessonCompletedController = async (
     if (!Number.isInteger(xp) || xp < 0 || xp > 1000) {
       return reply.status(400).send({ error: "Invalid XP value" });
     }
-    if (lessonAttemptId !== undefined && !/^[a-zA-Z0-9_-]{8,128}$/.test(lessonAttemptId)) {
+    if (lessonAttemptId !== undefined && (typeof lessonAttemptId !== "string" || !/^[a-zA-Z0-9_-]{8,128}$/.test(lessonAttemptId))) {
       return reply.status(400).send({ error: "Invalid lessonAttemptId" });
     }
     if (durationMs !== undefined && (!Number.isInteger(durationMs) || durationMs < 0 || durationMs > 86_400_000)) {

@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import { zodResponseFormat } from "openai/helpers/zod";
 import { ChatCompletionMessageParam } from "openai/resources";
 import { z } from "zod/v3";
+import { resolveReviewAssessmentModel, reviewSamplingOptions } from "./reviewAssessmentModel";
 
 // One response is the source of both progress and learner-facing feedback.
 // Keeping them together prevents a partial backend failure from updating a
@@ -10,8 +11,6 @@ const assessmentResponseSchema = z.object({
   score: z.number().finite(),
   feedbackMessage: z.string().min(1).max(700),
 });
-
-const reviewModel = process.env.REVIEW_ASSESSMENT_MODEL || "gpt-4.1-nano";
 
 interface AssessmentParams {
   transcript: string;
@@ -51,7 +50,7 @@ export async function assessReview({
   terms,
   model,
 }: AssessmentParams) {
-  const selectedModel = model || reviewModel;
+  const selectedModel = resolveReviewAssessmentModel(model);
   const startedAt = Date.now();
   try {
     // The current Flutter client includes the transcript in its history before
@@ -109,17 +108,12 @@ directions, or bracketed reactions.
       model: selectedModel,
       messages,
       max_completion_tokens: 250,
+      ...reviewSamplingOptions(selectedModel, 0.4),
       response_format: zodResponseFormat(
         assessmentResponseSchema,
         "reviewAssessment",
       ),
     };
-    // GPT-5-family models require their default temperature. The legacy model
-    // retains its more deterministic setting until the eval selects a default.
-    if (!selectedModel.startsWith("gpt-5")) {
-      (request as OpenAI.Chat.ChatCompletionCreateParamsNonStreaming).temperature = 0.4;
-    }
-
     const response = await openai.chat.completions.parse(request);
 
     const parsed = response.choices[0].message.parsed;

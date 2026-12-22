@@ -29,7 +29,9 @@ import admin from 'firebase-admin';
 const fastify = Fastify({ logger: true });
 
 fastify.addHook('onResponse', async (request, reply) => {
-  if (reply.statusCode < 400 || request.url.startsWith('/webhooks/')) return;
+  // Unauthenticated or unmatched requests must not create unbounded paid analytics writes.
+  const uid = (request as any).user?.uid;
+  if (reply.statusCode < 400 || !uid || !request.routeOptions.url || request.url.startsWith('/webhooks/')) return;
   try {
     await db.collection('analyticsEvents').add({
       type: 'api_request_failed',
@@ -37,7 +39,7 @@ fastify.addHook('onResponse', async (request, reply) => {
       method: request.method,
       route: request.routeOptions.url || 'unmatched',
       statusCode: reply.statusCode,
-      userId: (request as any).user?.uid || null,
+      userId: uid,
       occurredAt: admin.firestore.FieldValue.serverTimestamp(),
     });
   } catch (error) {
@@ -90,7 +92,7 @@ fastify.register(classRoutes);
 fastify.register(studentRoutes);
 fastify.register(ragRoutes);
 fastify.register(notiRoutes)
-// Local verification can use real Firebase credentials without running outreach jobs.
+// Local verification must use isolated Firebase/FCM. This flag disables scheduled jobs only.
 if (process.env.DISABLE_BACKGROUND_JOBS !== '1') fastify.register(cronRoutes);
 fastify.register(AASARoutes);
 fastify.register(videoShareWebRoutes);

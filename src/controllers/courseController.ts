@@ -170,6 +170,12 @@ async function processOpenAIContentConcurrently(chunkTexts: string[]): Promise<a
   return results;
 }
 
+async function recordGenerationEvent(data: Record<string, unknown>): Promise<void> {
+  try { await db.collection("analyticsEvents").add(data); } catch (error) {
+    console.error("Could not record course-generation telemetry", error);
+  }
+}
+
 export const createCourseController = async (
   request: FastifyRequest,
   reply: FastifyReply
@@ -177,6 +183,7 @@ export const createCourseController = async (
   const generationId = nanoid();
   let reservedCourseId: string | undefined;
   let failureStage = "validation";
+  let generationReady = false;
   const overallStartTime = Date.now();
   try {
     const user = (request as any).user;
@@ -326,7 +333,7 @@ export const createCourseController = async (
         generationId, generationStatus: "uploading",
         generationStartedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
-      await db.collection("analyticsEvents").add({
+      await recordGenerationEvent({
         type: "course_generation_started", userId: user.uid, courseId,
         generationId, occurredAt: admin.firestore.FieldValue.serverTimestamp(),
       });
@@ -343,7 +350,7 @@ export const createCourseController = async (
       
       const parallelDuration = Date.now() - parallelStartTime;
       await db.collection("courses").doc(courseId).update({ generationStatus: "generating" });
-      await db.collection("analyticsEvents").add({
+      await recordGenerationEvent({
         type: "course_generation_stage_completed", userId: user.uid, courseId,
         generationId, stage: "upload_and_extraction", durationMs: parallelDuration,
         occurredAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -367,7 +374,7 @@ export const createCourseController = async (
           console.error("❌ Failed to complete embeddings:", error);
         })
       ]);    
-    await db.collection("analyticsEvents").add({
+    await recordGenerationEvent({
       type: "course_generation_stage_completed", userId: user.uid, courseId,
       generationId, stage: "content_generation", durationMs: Date.now() - contentStartTime,
       occurredAt: admin.firestore.FieldValue.serverTimestamp(),
@@ -392,6 +399,8 @@ export const createCourseController = async (
       mergedMultipleChoice,
       mergedFillInTheBlanks
     );
+
+    if (lessonCount < 1) throw new Error("Course generation produced no lessons");
 
     // 9️⃣ Parallel operations: Summary generation and course content update prep
     console.log("🔄 Starting parallel final operations");
@@ -432,6 +441,7 @@ export const createCourseController = async (
         subject,
         hasEmbeddings: true
       });
+    generationReady = true;
     if (classId) {
       try {
         await assignCourseToClass(classId, courseId, title, dueDate);
@@ -439,14 +449,6 @@ export const createCourseController = async (
         console.error("Failed to assign course to class:", error);
       }
     }
-    await db.runTransaction(async (tx) => {
-      tx.update(db.collection("users").doc(user.uid), {
-        courseSlotsUsed: admin.firestore.FieldValue.increment(1),
-      });
-      tx.update(db.collection("courses").doc(courseId), {
-        generationStatus: "ready", readyAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
-    });
 
     // 1️⃣2️⃣ Success response with performance info
     const totalDuration = Date.now() - overallStartTime;
@@ -492,7 +494,7 @@ export const createCourseController = async (
 
   } catch (error) {
     console.error("❌ Error creating course:", error);
-    if (reservedCourseId) {
+    if (reservedCourseId && !generationReady) {
       try {
         await db.collection("courses").doc(reservedCourseId).update({
           generationStatus: "failed", failureStage,

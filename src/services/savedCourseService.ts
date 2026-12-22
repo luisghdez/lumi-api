@@ -1,6 +1,13 @@
 import { db } from "../config/firebaseConfig";
 import admin from "firebase-admin";
 
+/** GET /courses/:id/lessons can create a lastAttempt-only placeholder. It is not an enrollment. */
+function hasSavedEnrollment(snapshot: FirebaseFirestore.DocumentSnapshot, courseId: string): boolean {
+  if (!snapshot.exists) return false;
+  const data = snapshot.data();
+  return data?.saved === true || (data?.courseId === courseId && !!data?.progress);
+}
+
 interface SavedCourseInput {
   courseId: string;
   lessonCount: number;
@@ -65,11 +72,12 @@ export async function createSavedCourse(userId: string, data: SavedCourseInput):
 
     if (courseType === "ap_catalog") {
       if (courseData?.apSubject !== undefined) savedDoc.apSubject = courseData.apSubject;
+      if (courseData?.curriculumVersion !== undefined) savedDoc.curriculumVersion = courseData.curriculumVersion;
     }
 
     await db.runTransaction(async (transaction) => {
       const existing = await transaction.get(savedCourseRef);
-      if (existing.exists) return;
+      if (hasSavedEnrollment(existing, data.courseId)) return;
       transaction.set(savedCourseRef, savedDoc);
       transaction.update(courseRef, { savedCount: admin.firestore.FieldValue.increment(1) });
       transaction.set(db.collection("analyticsEvents").doc(), {
@@ -127,6 +135,7 @@ export async function createSharedSavedCourse(userId: string, courseId: string):
       saved: true,
       subject: subject,
       courseType,
+      tags: courseData?.tags ?? [],
       progress: {
         overallScore: 0,
         lessons: lessonsProgress,
@@ -137,11 +146,12 @@ export async function createSharedSavedCourse(userId: string, courseId: string):
 
     if (courseType === "ap_catalog") {
       if (courseData?.apSubject !== undefined) savedDoc.apSubject = courseData.apSubject;
+      if (courseData?.curriculumVersion !== undefined) savedDoc.curriculumVersion = courseData.curriculumVersion;
     }
 
     await db.runTransaction(async (transaction) => {
       const existing = await transaction.get(savedCourseRef);
-      if (existing.exists) return;
+      if (hasSavedEnrollment(existing, courseId)) return;
       transaction.set(savedCourseRef, savedDoc);
       transaction.update(courseRef, { savedCount: admin.firestore.FieldValue.increment(1) });
       transaction.set(db.collection("analyticsEvents").doc(), {
@@ -204,16 +214,32 @@ export async function createSavedCourseOptimized(userId: string, data: SavedCour
     }
 
     await db.runTransaction(async (transaction) => {
-      const existing = await transaction.get(savedCourseRef);
-      if (existing.exists) return;
       const courseRef = db.collection("courses").doc(data.courseId);
-      transaction.set(savedCourseRef, savedDoc);
-      transaction.update(courseRef, { savedCount: admin.firestore.FieldValue.increment(1) });
-      transaction.set(db.collection("analyticsEvents").doc(), {
-        type: "course_saved", userId, courseId: data.courseId,
-        source: "generated", generationId: data.generationId || null,
-        occurredAt: admin.firestore.FieldValue.serverTimestamp(),
-      });
+      const existing = await transaction.get(savedCourseRef);
+      // Finalize a generated course atomically with its first enrollment and slot
+      // charge. A failed final transaction cannot leave a saved, billed half-course.
+      const generated = data.generationId ? await transaction.get(courseRef) : undefined;
+      if (generated && (!generated.exists || generated.get("generationId") !== data.generationId ||
+          !["saving", "ready"].includes(generated.get("generationStatus")))) {
+        throw new Error("Generation is not ready to finalize");
+      }
+      if (!hasSavedEnrollment(existing, data.courseId)) {
+        transaction.set(savedCourseRef, savedDoc);
+        transaction.update(courseRef, { savedCount: admin.firestore.FieldValue.increment(1) });
+        transaction.set(db.collection("analyticsEvents").doc(), {
+          type: "course_saved", userId, courseId: data.courseId,
+          source: "generated", generationId: data.generationId || null,
+          occurredAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
+      if (generated && generated.get("generationStatus") !== "ready") {
+        transaction.update(db.collection("users").doc(userId), {
+          courseSlotsUsed: admin.firestore.FieldValue.increment(1),
+        });
+        transaction.update(courseRef, {
+          generationStatus: "ready", readyAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+      }
     });
 
     console.log(`✅ OPTIMIZED saved course created under user ${userId} with ID: ${savedCourseRef.id}`);
@@ -255,7 +281,7 @@ export const markLessonAsCompleted = async (
       if (!userSnapshot.exists) throw new Error("User does not exist");
       const savedCourse = snapshot.data() as any;
       const lessons = savedCourse?.progress?.lessons || {};
-      if (!(lessonId in lessons)) throw new Error("Lesson does not exist in saved course");
+      if (!Object.prototype.hasOwnProperty.call(lessons, lessonId)) throw new Error("Lesson does not exist in saved course");
       const wasCompleted = lessons[lessonId]?.completed === true;
       if (wasCompleted) return { xpAwarded: 0, wasPreviouslyCompleted: true };
       // Older users may have progress or events without the user-level marker.
@@ -266,9 +292,10 @@ export const markLessonAsCompleted = async (
       if (!hasCompletedLesson) {
         const [savedCourses, history] = await Promise.all([
           transaction.get(userRef.collection("savedCourses")),
-          transaction.get(db.collection("analyticsEvents").where("userId", "==", userId)),
+          transaction.get(db.collection("analyticsEvents").where("userId", "==", userId)
+            .where("type", "==", "lesson_completed").limit(1)),
         ]);
-        hasCompletedLesson = history.docs.some(event => event.get("type") === "lesson_completed") ||
+        hasCompletedLesson = !history.empty ||
           savedCourses.docs.some(course => Object.values(course.get("progress.lessons") || {})
             .some((lesson: any) => lesson?.completed === true));
       }
