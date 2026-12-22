@@ -1,4 +1,5 @@
 import { admin, db } from "../config/firebaseConfig";
+import { AP_STATISTICS_SUBJECT, AP_STATISTICS_2027_ID, isStatistics2027, statisticsTitle } from "../data/apCatalog/statisticsVersion";
 
 export interface LessonData {
   [key: string]: any;
@@ -332,6 +333,7 @@ export async function updateCourseContent(
           return {
             id: doc.id,
             ...data,
+            ...(statisticsTitle(doc.id, data) ? { title: statisticsTitle(doc.id, data) } : {}),
             hasEmbeddings: data.hasEmbeddings || false,
             lessonCount,
             savedCount: data.savedCount || 0,
@@ -400,6 +402,7 @@ export async function updateCourseContent(
           return {
             id: doc.id,
             ...data,
+            ...(statisticsTitle(doc.id, data) ? { title: statisticsTitle(doc.id, data) } : {}),
             hasEmbeddings: data.hasEmbeddings || false,
             lessonCount,
             savedCount: data.savedCount || 0,
@@ -630,6 +633,7 @@ export interface APCatalogCourse {
   unitCount: number;
   lessonCount: number;
   savedCount: number;
+  curriculumVersion?: number;
 }
 
 /**
@@ -644,17 +648,28 @@ export const getAPCatalogCourses = async (): Promise<APCatalogCourse[]> => {
       .orderBy("apSubject", "asc")
       .get();
 
-    return snapshot.docs.map((doc) => {
+    // Keep legacy rows available by ID (saved courses, progress, direct links).
+    // Only supersede Statistics in the discovery catalog once the complete edition exists.
+    const currentStatistics = snapshot.docs.find(doc => isStatistics2027(doc.id, doc.data()));
+    return snapshot.docs.filter(doc => {
+      const data = doc.data();
+      // Never advertise a reserved edition ID whose metadata is invalid.
+      if (doc.id === AP_STATISTICS_2027_ID) return !!currentStatistics;
+      return !currentStatistics || data.apSubject !== AP_STATISTICS_SUBJECT;
+    }).map((doc) => {
       const d = doc.data();
       return {
         id:          doc.id,
-        title:       d.title        ?? d.apSubject ?? "",
-        description: d.description  ?? "",
+        title:       statisticsTitle(doc.id, d) ?? d.title ?? d.apSubject ?? "",
+        description: d.apSubject === AP_STATISTICS_SUBJECT && !isStatistics2027(doc.id, d)
+          ? "Legacy curriculum (pre-2027). " + (d.description ?? "")
+          : d.description ?? "",
         apSubject:   d.apSubject    ?? "",
         courseType:  "ap_catalog"   as const,
         unitCount:   d.unitCount    ?? 0,
         lessonCount: d.lessonCount  ?? 0,
         savedCount:  d.savedCount   ?? 0,
+        ...(isStatistics2027(doc.id, d) ? { curriculumVersion: d.curriculumVersion as number } : {}),
       };
     });
   } catch (error) {

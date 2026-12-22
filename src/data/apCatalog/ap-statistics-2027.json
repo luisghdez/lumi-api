@@ -1,0 +1,1989 @@
+{
+  "apSubject": "AP Statistics",
+  "units": [
+    {
+      "unitNumber": 1,
+      "unitName": "Exploring One-Variable Data and Collecting Data",
+      "description": "Statistical questions, categorical and quantitative displays, summaries, comparisons, samples and experiments.",
+      "note": "# Unit 1: Exploring One-Variable Data and Collecting Data\n\n## Formulate a question\nStart with a population, observational units, a variable, and a question that expects variation. A numerical label is not automatically quantitative. Ethical data collection protects participants and avoids measurement bias.\n\n## Summarize and compare\n| Data | Displays | Summaries |\n|---|---|---|\n| Categorical | Frequency table, bar or pie chart | Counts, proportions |\n| Quantitative | Dotplot, stemplot, histogram, boxplot | Mean, median, quartiles, SD |\n\nDescribe shape, center, spread, and unusual features with units. Sample SD is sqrt(sum of squared deviations from the mean divided by n−1). IQR = Q3−Q1; possible outliers lie below Q1−1.5 IQR or above Q3+1.5 IQR. For Q1=12, Q3=20 the fences are 0 and 32; 33 is above the upper fence. Median/IQR resist extreme observations. Compare the same features in both groups, in context.\n\n## Collect data\nA census measures every unit. SRS gives each size-n sample equal chance. Stratified sampling draws within each stratum; cluster sampling randomly chooses clusters. Convenience, voluntary response, undercoverage, nonresponse and wording can bias results. Larger samples reduce random variability, not systematic bias.\n\nObservational studies do not assign treatments. Experiments compare controlled treatments using replication and random assignment. Blocks account for known differences; matched pairs link two measurements. Blinding reduces expectation and measurement effects. Random sampling supports generalization; random assignment supports causation. Neither alone implies both.\n\n## Practice\nA school asks whether study time varies with grade. Define the population, measure study time consistently, stratify by grade and randomly sample within each grade. Compare histograms or boxplots and justify the summaries. An observational association is not proof of a causal effect.",
+      "lessons": [
+        {
+          "flashcards": [
+            {
+              "term": "Investigative question",
+              "definition": "A question about a population or process that anticipates variation and requires data to answer."
+            },
+            {
+              "term": "Observational unit",
+              "definition": "The individual person, item, or event on which measurements are made."
+            },
+            {
+              "term": "Categorical variable",
+              "definition": "A variable assigning individuals to groups, including numerical labels that do not represent quantities."
+            },
+            {
+              "term": "Quantitative variable",
+              "definition": "A numeric measurement or count for which arithmetic is meaningful."
+            },
+            {
+              "term": "Relative frequency",
+              "definition": "The number of observations in a category divided by the total number of observations."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "Which question requires a statistical investigation?",
+              "options": [
+                "How do commute times vary among students at this school?",
+                "What time does the school open?",
+                "How many minutes are in an hour?",
+                "What is 12 divided by 3?"
+              ],
+              "correctAnswer": "How do commute times vary among students at this school?",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "Of 80 students, 28 bike to school. What is the relative frequency of biking?",
+              "options": [
+                "0.35",
+                "0.28",
+                "2.86",
+                "0.65"
+              ],
+              "correctAnswer": "0.35",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "A student's zip code represents a ______ variable even when recorded as digits.",
+              "options": [
+                "continuous",
+                "response",
+                "categorical",
+                "quantitative"
+              ],
+              "correctAnswer": "categorical",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "A bar chart displays category counts or ______ frequencies.",
+              "options": [
+                "predicted",
+                "standardized",
+                "relative",
+                "residual"
+              ],
+              "correctAnswer": "relative",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Dotplot",
+              "definition": "A dot for each observed value, stacked above its position on a numerical axis."
+            },
+            {
+              "term": "Histogram",
+              "definition": "A graph of quantitative data grouped into intervals; adjacent bars represent adjacent intervals."
+            },
+            {
+              "term": "Boxplot",
+              "definition": "A graph of quartiles, median, whiskers and possible outliers that helps compare groups."
+            },
+            {
+              "term": "Shape",
+              "definition": "The overall pattern such as symmetry, skew, peaks, gaps or clusters."
+            },
+            {
+              "term": "Comparing distributions",
+              "definition": "Compare center, spread, shape and unusual features, with context and appropriate summaries."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "Which graph best shows the distribution of a small sample of 12 numerical wait times including each exact observation?",
+              "options": [
+                "Two-way table",
+                "Bar chart of categories",
+                "Dotplot",
+                "Pie chart"
+              ],
+              "correctAnswer": "Dotplot",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "Two strongly right-skewed groups have similar medians but group A has a larger IQR. What is supported?",
+              "options": [
+                "A has a larger sample necessarily.",
+                "A has less variability in the middle half.",
+                "The middle half of A is more spread out.",
+                "A has a larger mean necessarily."
+              ],
+              "correctAnswer": "The middle half of A is more spread out.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "A distribution with a long upper tail is skewed to the ______.",
+              "options": [
+                "bottom",
+                "right",
+                "left",
+                "center"
+              ],
+              "correctAnswer": "right",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "In a boxplot, the length of the box equals the ______.",
+              "options": [
+                "range",
+                "sample size",
+                "IQR",
+                "mean"
+              ],
+              "correctAnswer": "IQR",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Distribution",
+              "definition": "The overall pattern of values in a quantitative data set, described by shape, center, spread, and unusual features such as clusters, gaps, or outliers."
+            },
+            {
+              "term": "Mean",
+              "definition": "The arithmetic average, found by adding all observations and dividing by the number of observations; it is sensitive to extreme values."
+            },
+            {
+              "term": "Median",
+              "definition": "The middle value in an ordered data set, or the average of the two middle values when the number of observations is even; it is resistant to extreme values."
+            },
+            {
+              "term": "Interquartile Range",
+              "definition": "A measure of variability equal to the difference between the third quartile and the first quartile, describing the spread of the middle $$50\\%$$ of observations."
+            },
+            {
+              "term": "Outlier",
+              "definition": "An observation that lies unusually far from the rest of the data; using the $$1.5\\times IQR$$ rule, values below $$Q_1-1.5(IQR)$$ or above $$Q_3+1.5(IQR)$$ are flagged."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A distribution of household incomes in a city is strongly right-skewed with several very large values. Which pair of summary statistics is most appropriate for describing the center and spread of this distribution?",
+              "options": [
+                "Mean and standard deviation",
+                "Median and interquartile range",
+                "Mean and interquartile range",
+                "Median and standard deviation"
+              ],
+              "correctAnswer": "Median and interquartile range",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "For Q1=12 and Q3=20, which observed value lies strictly above the upper outlier fence?",
+              "options": [
+                "24",
+                "32",
+                "33",
+                "0"
+              ],
+              "correctAnswer": "33",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "In a right-skewed distribution, the ______ is typically greater than the median because unusually large values pull it to the right.",
+              "options": [
+                "mean",
+                "interquartile range",
+                "range",
+                "quartile"
+              ],
+              "correctAnswer": "mean",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "The quantity found by $$Q_3-Q_1$$ is called the ______.",
+              "options": [
+                "standard deviation",
+                "interquartile range",
+                "mean",
+                "percentile"
+              ],
+              "correctAnswer": "interquartile range",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Population",
+              "definition": "The entire group of individuals or objects about which a study intends to draw conclusions."
+            },
+            {
+              "term": "Simple random sample",
+              "definition": "A sample of size $$n$$ chosen so that every possible group of $$n$$ individuals from the population has an equal chance of being selected."
+            },
+            {
+              "term": "Stratified random sample",
+              "definition": "A design in which the population is divided into similar groups based on a relevant characteristic, then a random sample is taken from each group."
+            },
+            {
+              "term": "Cluster sample",
+              "definition": "A design in which the population is divided into naturally occurring groups, some of those groups are randomly selected, and all individuals in the chosen groups are included."
+            },
+            {
+              "term": "Undercoverage",
+              "definition": "A source of bias that occurs when some groups in the population are left out of the process of choosing the sample or are less likely to be selected."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A school wants to estimate the average number of hours students sleep on weeknights. The student body is divided by grade level, and an SRS is taken within each grade in proportion to grade enrollment. Which sampling method is being used?",
+              "options": [
+                "Cluster sample",
+                "Stratified random sample",
+                "Convenience sample",
+                "Systematic sample"
+              ],
+              "correctAnswer": "Stratified random sample",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "A survey emails 300 randomly selected customers, but only 25 respond. If respondents differ systematically from nonrespondents, what is the main concern?",
+              "options": [
+                "A census",
+                "Nonresponse bias",
+                "Random assignment",
+                "Blocking"
+              ],
+              "correctAnswer": "Nonresponse bias",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "When individuals choose whether to participate, the resulting sample often suffers from ______, because people with strong opinions are more likely to respond.",
+              "options": [
+                "nonresponse bias",
+                "voluntary response bias",
+                "undercoverage",
+                "blocking"
+              ],
+              "correctAnswer": "voluntary response bias",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "If a survey about campus dining is conducted by interviewing only students currently eating in the cafeteria, the sampling method is best described as a ______.",
+              "options": [
+                "simple random sample",
+                "stratified random sample",
+                "convenience sample",
+                "multistage sample"
+              ],
+              "correctAnswer": "convenience sample",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Observational study",
+              "definition": "A study that records information about individuals without imposing treatments or manipulating explanatory variables."
+            },
+            {
+              "term": "Experiment",
+              "definition": "A study in which treatments are deliberately imposed on individuals in order to compare responses."
+            },
+            {
+              "term": "Random assignment",
+              "definition": "Allocate treatments by chance to help balance lurking variables and support causal inference in a well-designed experiment."
+            },
+            {
+              "term": "Block design",
+              "definition": "An experimental design that first groups similar experimental units together based on a variable expected to affect the response, then randomly assigns treatments within each group."
+            },
+            {
+              "term": "Confounding",
+              "definition": "A situation in which the effects of two variables on a response cannot be distinguished from each other."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "Researchers want to compare two study apps on quiz performance. They first separate students by prior mathematics achievement level, then randomly assign one app within each achievement group. What is the main purpose of this design feature?",
+              "options": [
+                "To increase the sample size automatically",
+                "To reduce variation in the response by accounting for an important source of differences among students",
+                "To guarantee that the groups have exactly equal quiz averages",
+                "To eliminate the need for random assignment"
+              ],
+              "correctAnswer": "To reduce variation in the response by accounting for an important source of differences among students",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "In a completely randomized experiment comparing a new allergy medication with a placebo, subjects do not know which pill they receive, and the researchers interacting with subjects also do not know. This procedure primarily helps prevent which problem?",
+              "options": [
+                "Undercoverage",
+                "Response bias due to placebo effects and researcher influence",
+                "Voluntary response bias",
+                "Lurking variables created by random sampling"
+              ],
+              "correctAnswer": "Response bias due to placebo effects and researcher influence",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "A specific condition imposed on experimental units is a ______.",
+              "options": [
+                "sampling frame",
+                "parameter",
+                "treatment",
+                "block"
+              ],
+              "correctAnswer": "treatment",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "When a treatment has no active ingredient but looks identical to the real treatment, it is called a ______.",
+              "options": [
+                "replication",
+                "placebo",
+                "confounded variable",
+                "census"
+              ],
+              "correctAnswer": "placebo",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Parameter",
+              "definition": "A numerical characteristic of a population, such as its true mean."
+            },
+            {
+              "term": "Sample statistic",
+              "definition": "A value calculated from sample observations to estimate a population characteristic."
+            },
+            {
+              "term": "Random sampling",
+              "definition": "Select individuals by chance to support generalization to the population represented by the sample."
+            },
+            {
+              "term": "Random assignment",
+              "definition": "Allocate treatments by chance to help balance lurking variables and support causal inference in a well-designed experiment."
+            },
+            {
+              "term": "Matched pairs",
+              "definition": "Compare two treatments within the same individual or within matched pairs; analyze the within-pair differences."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A volunteer sample is randomly assigned to two fertilizers. What can the experiment support?",
+              "options": [
+                "Population generalization only.",
+                "Neither causal comparison nor any statistical analysis.",
+                "A guarantee the treatment groups are identical.",
+                "Causal comparison for the experimental plants; broad population generalization is limited."
+              ],
+              "correctAnswer": "Causal comparison for the experimental plants; broad population generalization is limited.",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "Each athlete tries both shoes in randomly assigned order. Which design is this?",
+              "options": [
+                "Census",
+                "Matched pairs",
+                "Stratified survey",
+                "Cluster sample"
+              ],
+              "correctAnswer": "Matched pairs",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "A representative probability sample helps justify ______ to its target population.",
+              "options": [
+                "generalization",
+                "blinding",
+                "confounding",
+                "extrapolation"
+              ],
+              "correctAnswer": "generalization",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "In a well-designed experiment, differences in responses can be attributed to treatments because of random ______.",
+              "options": [
+                "sampling",
+                "nonresponse",
+                "undercoverage",
+                "assignment"
+              ],
+              "correctAnswer": "assignment",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitNumber": 2,
+      "unitName": "Probability, Random Variables, and Probability Distributions",
+      "description": "Two categorical variables, simulation, probability rules, discrete and Normal models, and sampling distributions.",
+      "note": "# Unit 2: Probability, Random Variables, and Probability Distributions\n\n## Categorical relationships\nUse a two-way table, joint/marginal/conditional proportions or segmented bar charts. Compare conditional distributions using the correct denominator. Association does not establish causation.\n\n## Probability\nProbability lies from 0 to 1. Complement: P(not A)=1−P(A). Union: P(A or B)=P(A)+P(B)−P(A and B). Conditional: P(A given B)=P(A and B)/P(B). For independent events multiply; mutually exclusive nonzero events cannot be independent. Simulate by mapping random outcomes to events, repeating full trials and finding the event fraction.\n\n## Models\nFor a discrete random variable, probabilities sum to one. Mean = sum(x·P(x)); variance = sum((x−mean)²·P(x)); SD is the square root of variance. Binomial requires fixed n, independent trials, two outcomes and constant p. Mean np, SD sqrt(np(1−p)). Use binomial probabilities for exact counts or sums for ranges. Normal models are defined by mean and SD; use z=(x−mean)/SD for relative location and area. The 68–95–99.7 approximation applies to Normal models.\n\n## Sampling\nA sampling distribution describes repeated statistics, not individual data. Under independent sampling, mean of sample means equals population mean, SD equals population SD/sqrt(n). The CLT gives a Normal approximation with large samples; a Normal population already yields Normal sample means under independence. For sampling without replacement check n≤10% of population.\n\n## Practice\nFor 100 independent trials at p=.4, expected successes are 40 and SD is sqrt(24). Use a model or simulation to estimate P(X≥45), not the probability that a single trial succeeds.",
+      "lessons": [
+        {
+          "flashcards": [
+            {
+              "term": "Two-way table",
+              "definition": "A cross-tabulation of counts for combinations of two categorical variables."
+            },
+            {
+              "term": "Marginal distribution",
+              "definition": "The distribution of one categorical variable without conditioning on the other."
+            },
+            {
+              "term": "Joint relative frequency",
+              "definition": "The fraction of all observations in a specific pair of categories."
+            },
+            {
+              "term": "Conditional relative frequency",
+              "definition": "Within a selected group, the fraction belonging to a category of the other variable."
+            },
+            {
+              "term": "Association",
+              "definition": "Two categorical variables are associated when conditional distributions differ."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "Among 50 commuters who bike, 30 are students. Among 100 total commuters, what proportion of bikers are students?",
+              "options": [
+                "0.50",
+                "0.15",
+                "0.60",
+                "0.30"
+              ],
+              "correctAnswer": "0.60",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "Which comparison assesses association between grade and preferred lunch?",
+              "options": [
+                "Compare total counts for each grade only.",
+                "Compare total lunch preferences only.",
+                "Add the grade labels.",
+                "Compare the preference distribution within each grade."
+              ],
+              "correctAnswer": "Compare the preference distribution within each grade.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "A row or column total divided by the grand total gives a ______ relative frequency.",
+              "options": [
+                "residual",
+                "predicted",
+                "marginal",
+                "conditional"
+              ],
+              "correctAnswer": "marginal",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "A segmented bar chart compares ______ distributions across groups.",
+              "options": [
+                "conditional",
+                "sampling",
+                "Normal",
+                "binomial"
+              ],
+              "correctAnswer": "conditional",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Simulation",
+              "definition": "Use a random process with a model matching the real event, repeat many trials, and estimate the desired probability."
+            },
+            {
+              "term": "Trial",
+              "definition": "One complete repetition of the simulated process."
+            },
+            {
+              "term": "Empirical probability",
+              "definition": "Number of trials yielding the event divided by the number of trials."
+            },
+            {
+              "term": "Law of large numbers",
+              "definition": "Over many independent trials with constant event probability, the observed fraction tends toward the true probability."
+            },
+            {
+              "term": "Mutually exclusive events",
+              "definition": "Events with no shared outcomes; their intersection has probability zero."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A fair spinner has chance 0.3 of red. Which digit assignment correctly models red using uniform random digits 0–9?",
+              "options": [
+                "0, 1, or 2",
+                "0 through 3",
+                "Only 3",
+                "3 through 9"
+              ],
+              "correctAnswer": "0, 1, or 2",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "In 500 simulations, at least 4 customers arrive during 73 trials. Estimate the probability of at least 4 arrivals.",
+              "options": [
+                "6.85",
+                "0.146",
+                "0.073",
+                "0.854"
+              ],
+              "correctAnswer": "0.146",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "Events that cannot occur together are mutually ______.",
+              "options": [
+                "exclusive",
+                "independent",
+                "identical",
+                "conditional"
+              ],
+              "correctAnswer": "exclusive",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "Repeating more trials typically reduces random ______ in the simulated estimate.",
+              "options": [
+                "variation",
+                "bias from an incorrect model",
+                "population size",
+                "causation"
+              ],
+              "correctAnswer": "variation",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Sample Space",
+              "definition": "The set of all possible outcomes of a random process."
+            },
+            {
+              "term": "Complement Rule",
+              "definition": "A probability rule stating that the chance an event does not occur is $$1 - P(A)$$."
+            },
+            {
+              "term": "Addition Rule",
+              "definition": "A probability rule used to find the chance that at least one of two events occurs: $$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$$."
+            },
+            {
+              "term": "Conditional Probability",
+              "definition": "The probability that one event occurs given that another event has already occurred, computed by $$P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}$$ when $$P(B)>0$$."
+            },
+            {
+              "term": "Independence",
+              "definition": "A relationship between two events in which the occurrence of one does not change the probability of the other; equivalently, $$P(A\\mid B)=P(A)$$ or $$P(A\\cap B)=P(A)P(B)$$."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "Events $$A$$ and $$B$$ satisfy $$P(A)=0.55$$, $$P(B)=0.40$$, and $$P(A \\cap B)=0.18$$. What is $$P(A \\cup B)$$?",
+              "options": [
+                "$$0.22$$",
+                "$$0.37$$",
+                "$$0.77$$",
+                "$$0.95$$"
+              ],
+              "correctAnswer": "$$0.77$$",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "In a class, $$60\\%$$ of students play a sport, $$35\\%$$ play an instrument, and $$20\\%$$ do both. If a student is selected at random, what is the probability that the student plays an instrument given that the student plays a sport?",
+              "options": [
+                "$$\\frac{1}{3}$$",
+                "$$\\frac{4}{7}$$",
+                "$$\\frac{1}{2}$$",
+                "$$\\frac{2}{3}$$"
+              ],
+              "correctAnswer": "$$\\frac{1}{3}$$",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "If $$P(A)=0.28$$, then the probability that event $$A$$ does not occur is ______.",
+              "options": [
+                "$$0.28$$",
+                "$$0.44$$",
+                "$$0.72$$",
+                "$$1.28$$"
+              ],
+              "correctAnswer": "$$0.72$$",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "If events $$A$$ and $$B$$ are independent and $$P(A)=0.5$$ and $$P(B)=0.3$$, then $$P(A \\cap B)=______$$.",
+              "options": [
+                "$$0.15$$",
+                "$$0.20$$",
+                "$$0.50$$",
+                "$$0.80$$"
+              ],
+              "correctAnswer": "$$0.15$$",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Random Variable",
+              "definition": "A variable that assigns a numerical value to each outcome in a chance process."
+            },
+            {
+              "term": "Expected Value",
+              "definition": "The long-run average outcome of a random variable, found for a discrete distribution by $$\\mu_X=\\sum x_i p_i$$."
+            },
+            {
+              "term": "Binomial Distribution",
+              "definition": "A discrete model for the count of successes in a fixed number of independent trials with the same probability of success on each trial."
+            },
+            {
+              "term": "Standard deviation of a random variable",
+              "definition": "Square root of the probability-weighted squared distance from its expected value; it describes spread over repeated trials."
+            },
+            {
+              "term": "Standard Deviation of a Binomial Random Variable",
+              "definition": "A measure of spread for the count of successes in a binomial setting, calculated by $$\\sigma_X=\\sqrt{np(1-p)}$$."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A random variable $$X$$ has the following distribution: $$P(X=0)=0.2$$, $$P(X=1)=0.5$$, and $$P(X=3)=0.3$$. What is the expected value of $$X$$?",
+              "options": [
+                "$$0.8$$",
+                "$$1.4$$",
+                "$$1.6$$",
+                "$$3.0$$"
+              ],
+              "correctAnswer": "$$1.4$$",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "A quiz has $$10$$ multiple-choice questions, each with one correct answer. A student guesses randomly on every question. Let $$X$$ be the number of correct answers. Which expression gives $$P(X=4)$$?",
+              "options": [
+                "$$\\binom{10}{4}\\left(\\frac{1}{4}\\right)^4\\left(\\frac{3}{4}\\right)^6$$",
+                "$$\\binom{10}{4}\\left(\\frac{1}{4}\\right)^6\\left(\\frac{3}{4}\\right)^4$$",
+                "$$\\left(\\frac{1}{4}\\right)^4\\left(\\frac{3}{4}\\right)^6$$",
+                "$$10\\left(\\frac{1}{4}\\right)^4\\left(\\frac{3}{4}\\right)^6$$"
+              ],
+              "correctAnswer": "$$\\binom{10}{4}\\left(\\frac{1}{4}\\right)^4\\left(\\frac{3}{4}\\right)^6$$",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "For X counting successes in 12 independent trials with p=0.5, the variance is ______.",
+              "options": [
+                "3",
+                "6",
+                "12",
+                "0.25"
+              ],
+              "correctAnswer": "3",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "For a binomial random variable with $$n=25$$ and $$p=0.4$$, the mean is ______.",
+              "options": [
+                "$$6$$",
+                "$$10$$",
+                "$$15$$",
+                "$$25$$"
+              ],
+              "correctAnswer": "$$10$$",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Standard Deviation",
+              "definition": "A measure of spread that describes the typical distance of observations from their average value; larger values indicate greater variability."
+            },
+            {
+              "term": "Z-score",
+              "definition": "A standardized value that tells how many standard deviations an observation is above or below the mean, computed by $$z=\\frac{x-\\mu}{\\sigma}$$ or $$z=\\frac{x-\\bar{x}}{s}$$ depending on context."
+            },
+            {
+              "term": "Normal Distribution",
+              "definition": "A symmetric, unimodal, bell-shaped model determined by its mean and standard deviation, with total area under the curve equal to $$1$$."
+            },
+            {
+              "term": "Empirical Rule",
+              "definition": "In a Normal distribution, approximately 68%, 95%, and 99.7% of observations are within 1, 2, and 3 standard deviations of the mean, respectively."
+            },
+            {
+              "term": "Cumulative Relative Frequency Graph",
+              "definition": "A display showing the proportion or percent of observations at or below each value, useful for estimating percentiles and medians."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A test score of $$84$$ comes from a distribution with mean $$76$$ and standard deviation $$4$$. What is the standardized score?",
+              "options": [
+                "$$-2$$",
+                "$$0.5$$",
+                "$$2$$",
+                "$$20$$"
+              ],
+              "correctAnswer": "$$2$$",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "The heights of plants in a greenhouse are approximately Normal with mean $$30$$ cm and standard deviation $$2$$ cm. Approximately what percent of plants are between $$26$$ cm and $$34$$ cm?",
+              "options": [
+                "About $$68\\%$$",
+                "About $$95\\%$$",
+                "About $$99.7\\%$$",
+                "About $$50\\%$$"
+              ],
+              "correctAnswer": "About $$95\\%$$",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "For an observation in a data set, the ______ measures how many standard deviations the value is from the mean.",
+              "options": [
+                "percentile",
+                "z-score",
+                "interquartile range",
+                "residual"
+              ],
+              "correctAnswer": "z-score",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "In a Normal model, approximately $$68\\%$$ of observations fall within ______ standard deviation of the mean.",
+              "options": [
+                "$$1$$",
+                "$$2$$",
+                "$$3$$",
+                "$$4$$"
+              ],
+              "correctAnswer": "$$1$$",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Central limit theorem",
+              "definition": "For independent observations with finite variance, the distribution of sample means becomes approximately Normal as sample size grows."
+            },
+            {
+              "term": "Sampling variability",
+              "definition": "Different random samples produce different statistics even when drawn from the same population."
+            },
+            {
+              "term": "Standard error",
+              "definition": "Estimated standard deviation of the sampling distribution of a statistic."
+            },
+            {
+              "term": "10% condition",
+              "definition": "When sampling without replacement, a sample no larger than one tenth of its population supports an approximate independence assumption."
+            },
+            {
+              "term": "Normal sampling distribution",
+              "definition": "If the population is Normal, sample means are Normal under independent sampling; otherwise large samples may justify approximation."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A population is strongly right-skewed. Which approach most improves the Normal approximation for sample means?",
+              "options": [
+                "Increase independent sample size.",
+                "Use a smaller sample.",
+                "Assume the population is Normal.",
+                "Replace all observations with the median."
+              ],
+              "correctAnswer": "Increase independent sample size.",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "Population SD is 12, and independent sample size is 36. What is the SD of the sample mean?",
+              "options": [
+                "0.33",
+                "6",
+                "2",
+                "12"
+              ],
+              "correctAnswer": "2",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "Sampling distributions describe the variation of a ______ across repeated samples.",
+              "options": [
+                "single observation",
+                "population label",
+                "fixed parameter",
+                "statistic"
+              ],
+              "correctAnswer": "statistic",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "The CLT concerns the shape of the sampling distribution of the ______.",
+              "options": [
+                "mean",
+                "individual population values",
+                "sample identifier",
+                "maximum"
+              ],
+              "correctAnswer": "mean",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitNumber": 3,
+      "unitName": "Inference for Categorical Data: Proportions",
+      "description": "Estimators, one- and two-proportion intervals and tests, error and power, and chi-square tests of association.",
+      "note": "# Unit 3: Inference for Categorical Data: Proportions\n\n## Proportions and estimation\nA sample proportion estimates p. Its sampling mean is p and SD sqrt(p(1−p)/n). For a Normal approximation check independence, random sampling or assignment as appropriate and at least 10 expected successes and failures. For an interval use observed counts; for a test use counts expected under the null.\n\n## One proportion\nInterval: p-hat ± z* sqrt(p-hat(1−p-hat)/n). Test: z=(p-hat−p0)/sqrt(p0(1−p0)/n). State hypotheses and parameter in context first. Interpret confidence as a long-run coverage rate; a p-value is a probability under the null model of a result at least as extreme, not the probability the null is true.\n\n## Differences\nFor independent groups, estimate p1−p2 by p-hat1−p-hat2. The sampling variance adds group variances. Use the separate observed proportions in interval SE; under equal-proportion null use the pooled total successes/total trials in test SE. Check large counts and independence in each group. A difference interval wholly above zero supports p1>p2.\n\n## Decisions\nReject when p≤alpha, otherwise fail to reject (not prove equality). Type I: reject a true null. Type II: fail to reject a false null. Power is probability of rejecting at a specified true alternative; larger n improves power. Statistical significance is not effect size.\n\n## Two-way chi-square\nUse independence for association in one sample; homogeneity for comparing category distributions across groups. Expected= row total × column total / grand total; all expected counts ≥5, independent observations. Sum (O−E)²/E over cells; df=(rows−1)(columns−1). Use the right tail. A small p-value supports an association or differing distributions, not a causal claim.\n\n## Practice\nIf a random sample of 200 has 78 successes, p-hat=.39. A 95% interval uses SE sqrt(.39×.61/200)≈.0345 and is about (.322,.458). Describe the target population and verify conditions before interpreting.",
+      "lessons": [
+        {
+          "flashcards": [
+            {
+              "term": "Unbiased estimator",
+              "definition": "A statistic with sampling-distribution mean equal to the population parameter it estimates."
+            },
+            {
+              "term": "Sampling distribution of the sample proportion",
+              "definition": "For all possible random samples of size $$n$$, the distribution of the statistic that measures the fraction of successes has mean $$p$$ and standard deviation $$\\sqrt{\\frac{p(1-p)}{n}}$$ when observations are independent."
+            },
+            {
+              "term": "Large counts condition",
+              "definition": "A requirement for normal approximation with a proportion that checks whether both $$np\\ge 10$$ and $$n(1-p)\\ge 10$$."
+            },
+            {
+              "term": "Standard error",
+              "definition": "An estimate of the standard deviation of a statistic’s sampling distribution, computed from sample data when a population parameter is unknown."
+            },
+            {
+              "term": "Standard error of a sample proportion",
+              "definition": "For observed proportion $$\\hat{p}$$ from a random sample of size $$n$$, the estimated spread is $$\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$$."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "Which set of conditions is most appropriate for using a normal model for the sampling distribution of a sample proportion $$\\hat{p}$$ from an SRS taken without replacement?",
+              "options": [
+                "Randomization, 10% condition, and large counts condition",
+                "Randomization and equal standard deviations only",
+                "10% condition and population must be exactly normal",
+                "Large sample size only"
+              ],
+              "correctAnswer": "Randomization, 10% condition, and large counts condition",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "Suppose a population proportion is $$p=0.60$$ and an SRS of size $$n=100$$ is taken. What is the standard deviation of the sampling distribution of $$\\hat{p}$$?",
+              "options": [
+                "$$\\sqrt{\\frac{0.60(0.40)}{100}}$$",
+                "$$\\frac{0.60}{100}$$",
+                "$$\\sqrt{\\frac{0.60(0.40)}{99}}$$",
+                "$$\\frac{0.40}{\\sqrt{100}}$$"
+              ],
+              "correctAnswer": "$$\\sqrt{\\frac{0.60(0.40)}{100}}$$",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "An estimator whose long-run mean equals the parameter is ______.",
+              "options": [
+                "confounded",
+                "categorical",
+                "paired",
+                "unbiased"
+              ],
+              "correctAnswer": "unbiased",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "When estimating the standard error for a one-proportion confidence interval, use ______ in place of the unknown population proportion.",
+              "options": [
+                "population mean",
+                "sample proportion",
+                "null proportion",
+                "sample size only"
+              ],
+              "correctAnswer": "sample proportion",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Sampling distribution of a sample proportion",
+              "definition": "The distribution of values taken by $$\\hat{p}$$ in repeated random samples of the same size from the same population. When independence and large-counts conditions are met, it is approximately Normal with mean $$p$$ and standard deviation $$\\sqrt{\\frac{p(1-p)}{n}}$$."
+            },
+            {
+              "term": "Large-counts condition for one-proportion inference",
+              "definition": "A requirement that the expected numbers of successes and failures are both sufficiently large so that a Normal model is appropriate. For confidence intervals, check that $$n\\hat{p}\\ge 10$$ and $$n(1-\\hat{p})\\ge 10$$; for significance tests, use the null value in those counts."
+            },
+            {
+              "term": "One-proportion $$z$$ interval",
+              "definition": "A confidence interval used to estimate a population proportion, given by $$\\hat{p}\\pm z^*\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$$, assuming randomization, independence, and large enough counts."
+            },
+            {
+              "term": "Margin of error for a proportion",
+              "definition": "The amount added to and subtracted from a sample estimate to create a confidence interval. For this setting it equals $$z^*\\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n}}$$ and reflects both confidence level and sample size."
+            },
+            {
+              "term": "One-proportion $$z$$ test",
+              "definition": "A significance procedure for evaluating a claim about a population proportion by comparing the observed sample proportion to a hypothesized value using $$z=\\frac{\\hat{p}-p_0}{\\sqrt{\\frac{p_0(1-p_0)}{n}}}$$."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A random sample of $$n=200$$ students finds that $$78$$ prefer later school start times. Which expression gives the standard error used in a one-proportion $$z$$ interval for the true proportion of all students who prefer later start times?",
+              "options": [
+                "$$\\sqrt{\\frac{0.39(0.61)}{200}}$$",
+                "$$\\sqrt{\\frac{0.5(0.5)}{200}}$$",
+                "$$\\sqrt{\\frac{78(122)}{200}}$$",
+                "$$\\frac{0.39-0.5}{200}$$"
+              ],
+              "correctAnswer": "$$\\sqrt{\\frac{0.39(0.61)}{200}}$$",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "A significance test is conducted for $$H_0:p=0.60$$ versus $$H_a:p<0.60$$ using a random sample of size $$100$$. The sample gives $$\\hat{p}=0.52$$. Which conclusion is most appropriate if the resulting $$P$$-value is $$0.054$$ and $$\\alpha=0.05$$?",
+              "options": [
+                "Reject $$H_0$$ and conclude there is convincing evidence that $$p<0.60$$.",
+                "Fail to reject $$H_0$$; the sample does not provide convincing evidence that $$p<0.60$$ at the $$5\\%$$ level.",
+                "Reject $$H_0$$ because $$\\hat{p}<p_0$$.",
+                "Fail to reject $$H_0$$ because the null hypothesis is proven true."
+              ],
+              "correctAnswer": "Fail to reject $$H_0$$; the sample does not provide convincing evidence that $$p<0.60$$ at the $$5\\%$$ level.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "In a one-proportion $$z$$ test, the standardized statistic is computed by subtracting the null value from the sample proportion and dividing by ______.",
+              "options": [
+                "the standard deviation of the sample data",
+                "the standard error calculated with $$p_0$$",
+                "the margin of error from a confidence interval",
+                "$$\\sqrt{n}$$ only"
+              ],
+              "correctAnswer": "the standard error calculated with $$p_0$$",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "For a one-proportion confidence interval, the large-counts condition is checked using ______ rather than a hypothesized value.",
+              "options": [
+                "the sample proportion $$\\hat{p}$$",
+                "the null proportion $$p_0$$",
+                "the confidence level only",
+                "the population size exactly"
+              ],
+              "correctAnswer": "the sample proportion $$\\hat{p}$$",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Null hypothesis",
+              "definition": "A claim about a population parameter used as the reference for a significance test."
+            },
+            {
+              "term": "Alternative hypothesis",
+              "definition": "The competing claim whose direction determines the relevant tail or tails."
+            },
+            {
+              "term": "P-value",
+              "definition": "Under the null model, probability of a statistic at least as extreme as observed in the direction of the alternative."
+            },
+            {
+              "term": "Confidence level",
+              "definition": "Long-run fraction of intervals made by the same method that contain the true parameter."
+            },
+            {
+              "term": "Power",
+              "definition": "Probability of rejecting a false null hypothesis for a specified alternative; increases with sample size or larger true effect, all else equal."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A test yields p=0.03 at alpha=0.05. Which interpretation is correct?",
+              "options": [
+                "There is a 97% probability the alternative is true.",
+                "The effect must be practically large.",
+                "Reject the null; such extreme results would be unlikely under it.",
+                "There is a 3% probability the null is true."
+              ],
+              "correctAnswer": "Reject the null; such extreme results would be unlikely under it.",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "For the same sample and method, what happens when confidence rises from 90% to 95%?",
+              "options": [
+                "The interval widens.",
+                "The interval narrows.",
+                "The sample proportion changes.",
+                "The sample size increases."
+              ],
+              "correctAnswer": "The interval widens.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "Rejecting a true null hypothesis is a Type ______ error.",
+              "options": [
+                "I",
+                "II",
+                "III",
+                "IV"
+              ],
+              "correctAnswer": "I",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "Failing to reject a false null hypothesis is a Type ______ error.",
+              "options": [
+                "III",
+                "IV",
+                "II",
+                "I"
+              ],
+              "correctAnswer": "II",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Difference in sample proportions",
+              "definition": "The statistic p-hat1 minus p-hat2, estimating the difference in population proportions."
+            },
+            {
+              "term": "Center of sampling distribution",
+              "definition": "The mean of the difference in sample proportions is p1 minus p2 for independent random samples."
+            },
+            {
+              "term": "Sampling SD for a difference",
+              "definition": "Square root of p1(1-p1)/n1 + p2(1-p2)/n2 for independent samples."
+            },
+            {
+              "term": "Unpooled interval SE",
+              "definition": "Estimated SD for a two-proportion interval using each group's observed proportion separately."
+            },
+            {
+              "term": "Pooled test SE",
+              "definition": "For testing equal proportions, estimate the common proportion with total successes divided by total observations."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "Group A has 64 successes among 100, group B 45 among 90. What is p-hatA minus p-hatB?",
+              "options": [
+                "1.14",
+                "0.14",
+                "0.19",
+                "0.50"
+              ],
+              "correctAnswer": "0.14",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "An interval for pA−pB is (0.04, 0.18). Which conclusion is supported?",
+              "options": [
+                "B's proportion exceeds A's.",
+                "Both proportions equal 0.11.",
+                "A is exactly 14 percentage points higher.",
+                "Population A's proportion is greater than B's."
+              ],
+              "correctAnswer": "Population A's proportion is greater than B's.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "Independent samples permit adding the two sampling ______ before taking the square root.",
+              "options": [
+                "variances",
+                "standard deviations",
+                "sample means",
+                "proportions"
+              ],
+              "correctAnswer": "variances",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "A two-proportion confidence interval uses ______ estimates of group proportions.",
+              "options": [
+                "null-only",
+                "separate",
+                "pooled",
+                "identical"
+              ],
+              "correctAnswer": "separate",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Two-proportion $$z$$ interval",
+              "definition": "A confidence interval for the difference between two population proportions, written as $$(\\hat{p}_1-\\hat{p}_2)\\pm z^*\\sqrt{\\frac{\\hat{p}_1(1-\\hat{p}_1)}{n_1}+\\frac{\\hat{p}_2(1-\\hat{p}_2)}{n_2}}$$, used when two independent random samples or randomized groups are involved."
+            },
+            {
+              "term": "Two-proportion $$z$$ test",
+              "definition": "A significance procedure for comparing two population proportions, typically testing $$H_0:p_1-p_2=0$$. Under the null, the standard error uses a pooled estimate of the common proportion."
+            },
+            {
+              "term": "Pooled proportion",
+              "definition": "The combined estimate of a common population proportion under the null hypothesis of equality, computed as $$\\hat{p}_c=\\frac{x_1+x_2}{n_1+n_2}$$."
+            },
+            {
+              "term": "Type I error",
+              "definition": "The mistake of rejecting a null hypothesis even though it is actually true. Its probability is the significance level $$\\alpha$$."
+            },
+            {
+              "term": "Type II error",
+              "definition": "The mistake of failing to reject a null hypothesis even though the alternative is true. Its probability is denoted by $$\\beta$$, and power equals $$1-\\beta$$."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A study compares support for a policy in two independent random samples. Group 1 has $$45$$ supporters out of $$100$$, and Group 2 has $$60$$ supporters out of $$120$$. For testing $$H_0:p_1=p_2$$ versus $$H_a:p_1\\ne p_2$$, what is the pooled proportion?",
+              "options": [
+                "$$\\frac{45+60}{100+120}$$",
+                "$$\\frac{45}{100}-\\frac{60}{120}$$",
+                "$$\\frac{45}{100}+\\frac{60}{120}$$",
+                "$$\\frac{100+120}{45+60}$$"
+              ],
+              "correctAnswer": "$$\\frac{45+60}{100+120}$$",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "A test of $$H_0:p_1-p_2=0$$ results in a $$95\\%$$ confidence interval for $$p_1-p_2$$ of $$(-0.18,-0.02)$$. Which conclusion is most consistent with these results?",
+              "options": [
+                "There is convincing evidence that $$p_1<p_2$$.",
+                "There is convincing evidence that $$p_1>p_2$$.",
+                "There is no evidence of a difference because $$0$$ is near the interval.",
+                "The test must have been one-sided in favor of $$p_1>p_2$$."
+              ],
+              "correctAnswer": "There is convincing evidence that $$p_1<p_2$$.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "When testing whether two population proportions are equal, the standard error in the test statistic uses ______.",
+              "options": [
+                "a pooled estimate of the common proportion",
+                "separate sample proportions in all cases",
+                "the larger of $$\\hat{p}_1$$ and $$\\hat{p}_2$$ only",
+                "the confidence level as a multiplier"
+              ],
+              "correctAnswer": "a pooled estimate of the common proportion",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "Concluding that a new teaching method changes the pass rate when in fact it does not is a ______.",
+              "options": [
+                "Type I error",
+                "Type II error",
+                "power increase",
+                "sampling frame issue"
+              ],
+              "correctAnswer": "Type I error",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Chi-square test of homogeneity",
+              "definition": "A procedure for comparing the distribution of a categorical variable across two or more populations or treatments using counts from independent groups."
+            },
+            {
+              "term": "Chi-square test of independence",
+              "definition": "A procedure for determining whether two categorical variables are associated in a single population by analyzing counts in a two-way table."
+            },
+            {
+              "term": "Expected count in a two-way table",
+              "definition": "The value predicted for a cell under the null model, computed as $$\\frac{(\\text{row total})(\\text{column total})}{\\text{table total}}$$."
+            },
+            {
+              "term": "Degrees of freedom for a two-way table",
+              "definition": "For a table with $$r$$ rows and $$c$$ columns, this value is $$ (r-1)(c-1) $$ and is used with the chi-square distribution."
+            },
+            {
+              "term": "Chi-square statistic",
+              "definition": "Sum of (observed minus expected) squared divided by expected over all cells; under the null, each expected count should be at least 5."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A single random sample of adults is classified by smoking status and exercise frequency. Which procedure tests association?",
+              "options": [
+                "chi-square test of independence",
+                "chi-square test of homogeneity",
+                "one-proportion z interval",
+                "two-sample t test"
+              ],
+              "correctAnswer": "chi-square test of independence",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "A table has 4 rows and 3 columns. What are the degrees of freedom for a chi-square test of homogeneity?",
+              "options": [
+                "12",
+                "2",
+                "6",
+                "5"
+              ],
+              "correctAnswer": "6",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "For a cell in a two-way table, the expected count under the null hypothesis is ______.",
+              "options": [
+                "$$\\frac{(\\text{row total})(\\text{column total})}{\\text{table total}}$$",
+                "$$\\frac{\\text{row total}+\\text{column total}}{2}$$",
+                "$$\\frac{\\text{table total}}{(\\text{row total})(\\text{column total})}$$",
+                "$$\\frac{\\text{observed count}}{\\text{table total}}$$"
+              ],
+              "correctAnswer": "$$\\frac{(\\text{row total})(\\text{column total})}{\\text{table total}}$$",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "When a chi-square test of homogeneity yields a very small $$P$$-value, the best conclusion is that ______.",
+              "options": [
+                "all population distributions are identical",
+                "at least one population distribution differs from the others",
+                "the samples were not randomly selected",
+                "the expected counts must have been too small"
+              ],
+              "correctAnswer": "at least one population distribution differs from the others",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Homogeneity null",
+              "definition": "The population category proportions are the same across all groups."
+            },
+            {
+              "term": "Independence null",
+              "definition": "Two categorical variables are independent in the population."
+            },
+            {
+              "term": "Chi-square contribution",
+              "definition": "Each cell contributes (O−E)²/E to the test statistic."
+            },
+            {
+              "term": "Expected count condition",
+              "definition": "All expected cell counts are at least five for the chi-square approximation; observations must also be independent."
+            },
+            {
+              "term": "Chi-square conclusion",
+              "definition": "A small right-tail p-value supports association or differing population distributions, not causation."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A row total is 40, column total 30, grand total 100. What expected count belongs in their intersection?",
+              "options": [
+                "70",
+                "12",
+                "10",
+                "30"
+              ],
+              "correctAnswer": "12",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "A 2×3 table has test statistic 9.4 and p=0.009. At alpha=0.05 what is supported?",
+              "options": [
+                "Accept independence as proven.",
+                "Every cell differs from its expectation.",
+                "One variable causes the other.",
+                "Reject independence; evidence of association."
+              ],
+              "correctAnswer": "Reject independence; evidence of association.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "A cell has O=20 and E=16; its chi-square contribution is ______.",
+              "options": [
+                "1",
+                "4",
+                "0.25",
+                "16"
+              ],
+              "correctAnswer": "1",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "The chi-square p-value is the area to the ______ of the observed statistic.",
+              "options": [
+                "negative side",
+                "right",
+                "left",
+                "center"
+              ],
+              "correctAnswer": "right",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitNumber": 4,
+      "unitName": "Inference for Quantitative Data: Means",
+      "description": "Sampling distributions of means and differences; confidence intervals and tests for paired or independent quantitative observations.",
+      "note": "# Unit 4: Inference for Quantitative Data: Means\n\n## Mean estimates\nFor independent observations, mean of sample means = mu and SD = sigma/sqrt(n). For two independent sample means, variances add: SD=sqrt(sigma1²/n1+sigma2²/n2). Estimate sigma with s. Check sampling/assignment, independence and Normal population or sufficiently large sample; inspect small samples for strong skew and outliers.\n\n## One mean\nt interval: x-bar ± t* s/sqrt(n), df=n−1. Test statistic: (x-bar−mu0)/(s/sqrt(n)). Choose the correct tail and compare p to alpha; contextualize the conclusion. t distributions have heavier tails than Normal with small degrees of freedom.\n\n## Paired data\nSubtract each pair consistently, then use one-sample t methods on differences, with number of pairs as n. Check conditions on the differences. Do not treat paired observations as independent groups.\n\n## Two independent means\nEstimate mu1−mu2 with x-bar1−x-bar2. SE=sqrt(s1²/n1+s2²/n2). Use unpooled t methods with appropriate approximate df; the interval is estimate ± t*SE and test divides the difference from the null by SE. A confidence interval spanning zero does not prove equality.\n\n## Practice\nSixteen paired differences have mean 3 and SD 4. Testing mean difference zero gives t=3/(4/4)=3 with df=15; check design and conditions, choose the alternative and interpret the p-value in context.",
+      "lessons": [
+        {
+          "flashcards": [
+            {
+              "term": "Sampling distribution",
+              "definition": "The distribution of a statistic formed by considering all possible samples of a fixed size from the same population."
+            },
+            {
+              "term": "Bias of a statistic",
+              "definition": "The tendency of a statistic to consistently overestimate or underestimate a population parameter across many repeated samples."
+            },
+            {
+              "term": "Unbiased estimator for a population mean",
+              "definition": "A statistic whose mean over repeated random samples equals the true population average."
+            },
+            {
+              "term": "Variability of the sample mean",
+              "definition": "For independent observations from a population with standard deviation $$\\sigma$$, the spread of sample averages is measured by $$\\frac{\\sigma}{\\sqrt{n}}$$."
+            },
+            {
+              "term": "10% condition",
+              "definition": "When sampling without replacement, the sample size must be no more than 10% of the population size so observations can be treated as approximately independent."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A population has mean $$\\mu$$ and standard deviation $$\\sigma$$. Suppose random samples of size $$n$$ are taken and the sample mean $$\\bar{x}$$ is recorded each time. Which statement is always true?",
+              "options": [
+                "The mean of the distribution of $$\\bar{x}$$ is $$\\mu$$.",
+                "The standard deviation of the distribution of $$\\bar{x}$$ is $$\\sigma$$.",
+                "The distribution of $$\\bar{x}$$ is exactly normal for any population and any $$n$$.",
+                "The mean of the distribution of $$\\bar{x}$$ is $$\\frac{\\mu}{n}$$."
+              ],
+              "correctAnswer": "The mean of the distribution of $$\\bar{x}$$ is $$\\mu$$.",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "A researcher selects an SRS of $$n=40$$ students from a school of $$320$$ students and records their mean nightly sleep time. Which condition is most directly checked by confirming that $$40\\le 0.10(320)$$ is false?",
+              "options": [
+                "Large counts condition",
+                "Randomization condition",
+                "10% condition",
+                "Normal population condition"
+              ],
+              "correctAnswer": "10% condition",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "For random samples of size $$n$$ from a population with standard deviation $$\\sigma$$, the standard deviation of the sample mean is $$______$$, assuming independence.",
+              "options": [
+                "$$\\frac{\\sigma}{\\sqrt{n}}$$",
+                "$$\\frac{\\sigma}{n}$$",
+                "$$\\sigma\\sqrt{n}$$",
+                "$$\\frac{\\mu}{\\sqrt{n}}$$"
+              ],
+              "correctAnswer": "$$\\frac{\\sigma}{\\sqrt{n}}$$",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "When the sample size increases, the variability of the sample mean generally ______.",
+              "options": [
+                "increases",
+                "stays exactly the same",
+                "decreases",
+                "becomes equal to the population mean"
+              ],
+              "correctAnswer": "decreases",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "t-distribution",
+              "definition": "A family of unimodal, symmetric distributions centered at $$0$$ with thicker tails than the standard normal distribution, used when the population standard deviation is unknown and the standardized statistic is based on sample data."
+            },
+            {
+              "term": "Degrees of freedom",
+              "definition": "For one-sample procedures for a mean, the value $$n-1$$ that determines which member of the family of inference distributions should be used."
+            },
+            {
+              "term": "Standard error of the sample mean",
+              "definition": "The estimated standard deviation of the sampling distribution of $$\\bar{x}$$, computed from sample data as $$\\dfrac{s}{\\sqrt{n}}$$."
+            },
+            {
+              "term": "One-sample t confidence interval",
+              "definition": "An interval estimate for a population mean with the form $$\\bar{x} \\pm t^*\\dfrac{s}{\\sqrt{n}}$$, used when conditions for inference are met and the population standard deviation is unknown."
+            },
+            {
+              "term": "Conditions for one-sample t procedures",
+              "definition": "Requirements that the data come from a random sample or randomized experiment, observations are independent, and the population distribution is approximately normal or the sample size is large enough for inference to be reliable."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A random sample of $$16$$ observations has mean $$42.3$$ and standard deviation $$8.0$$. Which expression gives the standard error used in a one-sample procedure for the population mean?",
+              "options": [
+                "$$\\dfrac{8.0}{\\sqrt{16}}$$",
+                "$$\\dfrac{8.0}{16}$$",
+                "$$\\dfrac{42.3}{\\sqrt{16}}$$",
+                "$$\\dfrac{42.3}{15}$$"
+              ],
+              "correctAnswer": "$$\\dfrac{8.0}{\\sqrt{16}}$$",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "Which statement best explains why a $$t$$-distribution is used instead of a standard normal distribution for inference about a population mean?",
+              "options": [
+                "The population standard deviation is unknown and must be estimated from the sample.",
+                "The sample mean is always normally distributed regardless of sample size.",
+                "The population mean is unknown and must be estimated from the sample.",
+                "The sample standard deviation is larger than the population standard deviation."
+              ],
+              "correctAnswer": "The population standard deviation is unknown and must be estimated from the sample.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "For a one-sample confidence interval for a mean based on a sample of size $$n=23$$, the degrees of freedom are ______.",
+              "options": [
+                "$$22$$",
+                "$$23$$",
+                "$$21$$",
+                "$$24$$"
+              ],
+              "correctAnswer": "$$22$$",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "In a one-sample $$t$$ interval, the margin of error is computed as the critical value multiplied by ______.",
+              "options": [
+                "$$\\dfrac{s}{\\sqrt{n}}$$",
+                "$$\\dfrac{\\sigma}{\\sqrt{n}}$$",
+                "$$\\dfrac{s^2}{n}$$",
+                "$$\\dfrac{\\bar{x}}{\\sqrt{n}}$$"
+              ],
+              "correctAnswer": "$$\\dfrac{s}{\\sqrt{n}}$$",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Paired differences",
+              "definition": "Subtract the two linked observations for each pair using a consistent order."
+            },
+            {
+              "term": "Mean difference",
+              "definition": "The population mean of within-pair differences is the parameter in a matched-pairs analysis."
+            },
+            {
+              "term": "Paired t interval",
+              "definition": "A one-sample t interval applied to differences, with n equal to the number of pairs."
+            },
+            {
+              "term": "Paired t statistic",
+              "definition": "Mean difference minus hypothesized difference, divided by the standard error of the differences."
+            },
+            {
+              "term": "Independent pairs",
+              "definition": "The differences must be independent across pairs; Normal or sufficiently large sample conditions apply to differences."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A random sample of 20 workers records reaction times before and after training. Which procedure tests change?",
+              "options": [
+                "Chi-square independence test",
+                "One-sample t test of the 20 differences",
+                "Two independent-sample t test",
+                "Two-proportion z test"
+              ],
+              "correctAnswer": "One-sample t test of the 20 differences",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "The 16 paired differences have mean 3 and SD 4. Testing zero mean difference gives t equal to what?",
+              "options": [
+                "0.75",
+                "12",
+                "1",
+                "3"
+              ],
+              "correctAnswer": "3",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "For 16 paired differences, the t degrees of freedom are ______.",
+              "options": [
+                "15",
+                "31",
+                "16",
+                "30"
+              ],
+              "correctAnswer": "15",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "A paired interval is calculated from the sample of ______.",
+              "options": [
+                "first observations only",
+                "second observations only",
+                "group proportions",
+                "differences"
+              ],
+              "correctAnswer": "differences",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Difference of independent sample means",
+              "definition": "Sample mean 1 minus sample mean 2 estimates the difference between the two population means."
+            },
+            {
+              "term": "Sampling SD for difference of means",
+              "definition": "For independent samples it equals the square root of sigma1²/n1 plus sigma2²/n2."
+            },
+            {
+              "term": "Two-sample standard error",
+              "definition": "Estimate that SD by replacing population variances with sample variances."
+            },
+            {
+              "term": "Welch t procedures",
+              "definition": "Use the unpooled standard error and appropriate approximate degrees of freedom for independent means."
+            },
+            {
+              "term": "Interpretation of a difference interval",
+              "definition": "Positive values favor group 1; negative values favor group 2; including zero does not establish equal means."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "Independent samples have means 12 and 9, SDs 4 and 3, sizes 16 and 9. What is the SE of the difference?",
+              "options": [
+                "sqrt(7)",
+                "1",
+                "sqrt(2)",
+                "2"
+              ],
+              "correctAnswer": "sqrt(2)",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "An interval for mu1−mu2 is (−5,−1). Which claim is supported?",
+              "options": [
+                "All group 1 observations are below group 2 observations.",
+                "Population 1 has the smaller mean.",
+                "Population 1 has the larger mean.",
+                "The population means are equal."
+              ],
+              "correctAnswer": "Population 1 has the smaller mean.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "The two-sample t interval is centered at the difference between sample ______.",
+              "options": [
+                "sizes",
+                "degrees of freedom",
+                "means",
+                "variances"
+              ],
+              "correctAnswer": "means",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "For independent means, add variance terms rather than standard ______.",
+              "options": [
+                "deviations",
+                "errors squared",
+                "sample means",
+                "sample sizes"
+              ],
+              "correctAnswer": "deviations",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "One-sample t test",
+              "definition": "A significance test for evaluating a claim about a population mean using the statistic $$t=\\dfrac{\\bar{x}-\\mu_0}{s/\\sqrt{n}}$$ when the population standard deviation is not known."
+            },
+            {
+              "term": "P-value",
+              "definition": "The probability, assuming the null hypothesis is true, of obtaining a test statistic at least as extreme as the one observed in the direction specified by the alternative hypothesis."
+            },
+            {
+              "term": "Two-sample t interval for $$\\mu_1-\\mu_2$$",
+              "definition": "An interval estimate for the difference between two population means, typically written as $$(\\bar{x}_1-\\bar{x}_2) \\pm t^*\\sqrt{\\dfrac{s_1^2}{n_1}+\\dfrac{s_2^2}{n_2}}$$ when independent samples are used and conditions are satisfied."
+            },
+            {
+              "term": "Two-sample t test",
+              "definition": "A significance test for comparing two population means using independent samples and a standardized statistic based on the observed difference in sample means and its estimated standard error."
+            },
+            {
+              "term": "Interpretation of confidence intervals for a difference in means",
+              "definition": "A conclusion about plausible values of a population difference; if the interval contains $$0$$, then no convincing evidence of a difference is provided at the corresponding significance level."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "Researchers compare mean response times for two independent groups. Which condition is necessary for a standard two-sample $$t$$ procedure for $$\\mu_1-\\mu_2$$?",
+              "options": [
+                "The two samples must be independent of each other.",
+                "The two population standard deviations must be equal.",
+                "Each sample size must be at least $$100$$.",
+                "The two sample means must differ by more than one standard deviation."
+              ],
+              "correctAnswer": "The two samples must be independent of each other.",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "A $$95\\%$$ confidence interval for $$\\mu_1-\\mu_2$$ is $$(-1.8, 4.6)$$. What is the most appropriate conclusion?",
+              "options": [
+                "There is not convincing evidence at the $$\\alpha=0.05$$ level that the two population means differ.",
+                "There is convincing evidence at the $$\\alpha=0.05$$ level that $$\\mu_1>\\mu_2$$.",
+                "The null hypothesis $$\\mu_1=\\mu_2$$ must be false because the interval is wide.",
+                "The difference in sample means is exactly $$0$$."
+              ],
+              "correctAnswer": "There is not convincing evidence at the $$\\alpha=0.05$$ level that the two population means differ.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "For a one-sample test of $$H_0: \\mu=50$$ versus $$H_a: \\mu>50$$, with sample statistics $$\\bar{x}=54$$, $$s=10$$, and $$n=25$$, the test statistic is ______.",
+              "options": [
+                "$$2.0$$",
+                "$$1.6$$",
+                "$$4.0$$",
+                "$$0.8$$"
+              ],
+              "correctAnswer": "$$2.0$$",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "In a two-sample significance test, if the P-value is less than the significance level $$\\alpha$$, the correct decision is to ______.",
+              "options": [
+                "reject $$H_0$$",
+                "fail to reject $$H_0$$",
+                "prove $$H_a$$ true",
+                "increase the sample size"
+              ],
+              "correctAnswer": "reject $$H_0$$",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unitNumber": 5,
+      "unitName": "Regression Analysis",
+      "description": "Scatterplots, correlation, linear predictions, residuals and least-squares fits.",
+      "note": "# Unit 5: Regression Analysis\n\n## Explore\nDescribe the direction, strength, form and unusual observations of a scatterplot. Correlation r describes linear association, has no units, and lies between −1 and 1. Correlation alone does not imply causation; consider data collection and confounding.\n\n## Fit and predict\nA fitted line y-hat=a+bx predicts response from explanatory variable x. Slope b=r(s_y/s_x) gives predicted change in y per unit x; a=y-bar−b x-bar. The line goes through the sample means. Interpret the intercept at x=0 only when meaningful. Avoid extrapolation outside the observed x range.\n\n## Assess\nResidual=observed y−predicted y; positive residual means the observation is above the line. Least squares minimizes the sum of squared residuals. r² measures the fraction of variation in y accounted for by the fitted linear relationship, not percent of outcomes caused by x.\n\n## Practice\nIf r=.6, sx=2 and sy=10, slope=3. For y-hat=5+2x, x=4 and observed y=10, predicted response=13 and residual=−3. Explain both values using the measurement units.",
+      "lessons": [
+        {
+          "flashcards": [
+            {
+              "term": "Scatterplot",
+              "definition": "A graph of paired quantitative data in which each point represents one individual, used to examine direction, form, strength, and unusual features of an association between two variables."
+            },
+            {
+              "term": "Positive association",
+              "definition": "A relationship in which larger values of one variable tend to occur with larger values of the other variable."
+            },
+            {
+              "term": "Negative association",
+              "definition": "A relationship in which larger values of one variable tend to occur with smaller values of the other variable."
+            },
+            {
+              "term": "Correlation",
+              "definition": "A numerical measure, denoted by $$r$$, that describes the direction and strength of a linear relationship between two quantitative variables and is always between $$-1$$ and $$1$$."
+            },
+            {
+              "term": "Lurking variable",
+              "definition": "A variable not included in the analysis that may help explain an observed relationship between two measured variables."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "A researcher examines a scatterplot of hours studied and exam score for a class of students. The points follow an upward trend with moderate scatter around a straight line. Which statement is most appropriate?",
+              "options": [
+                "There is a positive linear association between hours studied and exam score.",
+                "There is a negative linear association between hours studied and exam score.",
+                "There is no association because the points are not perfectly linear.",
+                "The explanatory variable must be exam score because it is measured second."
+              ],
+              "correctAnswer": "There is a positive linear association between hours studied and exam score.",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "Which correlation indicates the strongest linear association?",
+              "options": [
+                "−0.15",
+                "0.00",
+                "−0.92",
+                "0.61"
+              ],
+              "correctAnswer": "−0.92",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "For two quantitative variables, the statistic that measures the direction and strength of a linear relationship is ______.",
+              "options": [
+                "correlation",
+                "slope",
+                "residual",
+                "intercept"
+              ],
+              "correctAnswer": "correlation",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "If values of one variable tend to decrease as values of the other variable increase, the association is ______.",
+              "options": [
+                "positive",
+                "negative",
+                "causal",
+                "random"
+              ],
+              "correctAnswer": "negative",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Least-squares regression line",
+              "definition": "The line that minimizes the sum of the squared residuals and is used to predict a response variable from an explanatory variable."
+            },
+            {
+              "term": "Residual",
+              "definition": "The difference between an observed response value and the value predicted by a regression model, computed as $$y-\bhat{y}$$."
+            },
+            {
+              "term": "Slope",
+              "definition": "In a linear model, the predicted change in the response variable for each one-unit increase in the explanatory variable."
+            },
+            {
+              "term": "Coefficient of determination",
+              "definition": "The value $$r^2$$, interpreted as the proportion of variability in the response variable that is explained by a linear relationship with the explanatory variable."
+            },
+            {
+              "term": "Predicted response",
+              "definition": "The value obtained by substituting an explanatory value into the regression equation."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "In a least-squares regression analysis, a point has a positive residual. What does this indicate?",
+              "options": [
+                "The observed $$y$$-value is greater than the predicted $$y$$-value.",
+                "The observed $$y$$-value is less than the predicted $$y$$-value.",
+                "The point must have high leverage.",
+                "The regression line passes exactly through the point."
+              ],
+              "correctAnswer": "The observed $$y$$-value is greater than the predicted $$y$$-value.",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "A regression of monthly sales on advertising spending gives $$r^2=0.64$$. Which interpretation is correct?",
+              "options": [
+                "About $$64\\%$$ of the variability in monthly sales is explained by its linear relationship with advertising spending.",
+                "About $$64\\%$$ of monthly sales is caused by advertising spending.",
+                "The correlation between sales and advertising spending is $$0.64$$.",
+                "Increasing advertising spending by $$1$$ unit increases sales by $$0.64$$ units."
+              ],
+              "correctAnswer": "About $$64\\%$$ of the variability in monthly sales is explained by its linear relationship with advertising spending.",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "In the equation $$\\hat{y}=a+bx$$, the quantity $$b$$ represents the predicted change in the response variable for a one-unit increase in the explanatory variable, so $$b$$ is the ______.",
+              "options": [
+                "intercept",
+                "residual",
+                "slope",
+                "correlation"
+              ],
+              "correctAnswer": "slope",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "The predicted response at explanatory value zero is the ______.",
+              "options": [
+                "slope",
+                "correlation",
+                "intercept",
+                "residual"
+              ],
+              "correctAnswer": "intercept",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        },
+        {
+          "flashcards": [
+            {
+              "term": "Least squares",
+              "definition": "Choose intercept and slope to minimize the sum of squared residuals."
+            },
+            {
+              "term": "Slope formula",
+              "definition": "For regression of y on x, b = r(s_y/s_x)."
+            },
+            {
+              "term": "Intercept formula",
+              "definition": "a = y-bar − b x-bar; the line passes through the point of sample means."
+            },
+            {
+              "term": "Residual",
+              "definition": "Observed response minus predicted response, in response-variable units."
+            },
+            {
+              "term": "Extrapolation",
+              "definition": "Using the fitted model outside the observed explanatory range; predictions may be unreliable."
+            }
+          ],
+          "multipleChoice": [
+            {
+              "questionText": "With r=0.6, sx=2, sy=10, what is the least-squares slope?",
+              "options": [
+                "3",
+                "0.12",
+                "12",
+                "1.2"
+              ],
+              "correctAnswer": "3",
+              "lessonType": "multipleChoice"
+            },
+            {
+              "questionText": "For y-hat=5+2x, x=4 and observed y=10, what is the residual?",
+              "options": [
+                "10",
+                "−3",
+                "3",
+                "13"
+              ],
+              "correctAnswer": "−3",
+              "lessonType": "multipleChoice"
+            }
+          ],
+          "fillInTheBlank": [
+            {
+              "questionText": "Least squares minimizes the sum of squared ______.",
+              "options": [
+                "predictor values",
+                "correlations",
+                "residuals",
+                "observed responses"
+              ],
+              "correctAnswer": "residuals",
+              "lessonType": "fillInTheBlank"
+            },
+            {
+              "questionText": "Predicting at x=100 from observed x values 1 through 10 is ______.",
+              "options": [
+                "randomization",
+                "blocking",
+                "sampling",
+                "extrapolation"
+              ],
+              "correctAnswer": "extrapolation",
+              "lessonType": "fillInTheBlank"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
