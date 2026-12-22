@@ -1,10 +1,11 @@
+import { LUNA_CHAT_OPTIONS } from "../config/lunaChatModel";
 import OpenAI from "openai";
 
 const openai = new OpenAI();
 
 export const processGeneralMessage = async (message: string): Promise<string> => {
   const completion = await openai.chat.completions.create({
-    model: "gpt-4.1-mini",
+    ...LUNA_CHAT_OPTIONS,
     messages: [
       {
         role: "system",
@@ -15,7 +16,6 @@ export const processGeneralMessage = async (message: string): Promise<string> =>
         content: message
       }
     ],
-    temperature: 0.7,
   });
 
   return completion.choices?.[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
@@ -41,9 +41,8 @@ export const processGeneralMessageWithHistory = async (
   messages.push({ role: "user", content: message });
 
   const completion = await openai.chat.completions.create({
-    model: "gpt-4.1-mini",
+    ...LUNA_CHAT_OPTIONS,
     messages,
-    // temperature: 0.7,
   });
 
   return completion.choices?.[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
