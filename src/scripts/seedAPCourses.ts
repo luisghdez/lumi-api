@@ -1,14 +1,15 @@
 /**
  * seedAPCourses.ts
  *
- * One Firestore course document per AP subject (e.g. "AP Biology").
+ * One Firestore course document per AP subject (e.g. "AP Biology"),
+ * except immutable AP Statistics editions.
  * All units are flattened into sequential lessons; each lesson carries
  * `unitNumber` and `unitName` so the client can group them visually.
  *
  * Usage:
  *   npx ts-node src/scripts/seedAPCourses.ts            # seed new subjects (skip existing)
- *   npx ts-node src/scripts/seedAPCourses.ts --update   # upsert — overwrite existing subjects
- *   npx ts-node src/scripts/seedAPCourses.ts --delete   # delete all ap_catalog courses
+ *   npx ts-node src/scripts/seedAPCourses.ts --update   # overwrite unversioned subjects only
+ *   npx ts-node src/scripts/seedAPCourses.ts --delete   # delete unprotected ap_catalog courses only
  */
 
 import "../config/firebaseConfig";
@@ -19,6 +20,7 @@ import * as path from "path";
 import planetThemes from "../data/planet_themes.json";
 import { AP_EXAMS, APLesson, APUnit } from "../data/apCatalog/index";
 import { APExam } from "../data/apCatalog/types";
+import { AP_STATISTICS_SUBJECT, AP_STATISTICS_2027_ID, AP_STATISTICS_2027_VERSION, AP_STATISTICS_2027, isStatistics2027 } from "../data/apCatalog/statisticsVersion";
 
 const GENERATED_DIR = path.join(__dirname, "../data/apCatalog/generated");
 
@@ -86,12 +88,13 @@ function loadGeneratedExams(): APExam[] {
  * Hand-crafted entries take precedence when both define the same apSubject.
  */
 function getAllExams(): APExam[] {
-  const handCrafted = AP_EXAMS;
+  const handCrafted = AP_EXAMS.filter(e => e.apSubject !== AP_STATISTICS_SUBJECT);
   const generated   = loadGeneratedExams();
   const handCraftedSubjects = new Set(handCrafted.map((e) => e.apSubject));
   return [
     ...handCrafted,
-    ...generated.filter((e) => !handCraftedSubjects.has(e.apSubject)),
+    ...generated.filter((e) => e.apSubject !== AP_STATISTICS_SUBJECT && !handCraftedSubjects.has(e.apSubject)),
+    AP_STATISTICS_2027,
   ];
 }
 
@@ -266,9 +269,80 @@ async function writeCourse(exam: APExam, existingId: string | null): Promise<voi
   );
 }
 
+/**
+ * Publish an immutable course edition using a deterministic ID and a single atomic
+ * create-only batch. Never overwrite an existing edition or its progress.
+ * The existing legacy course and its lesson/notes docs are not read or written.
+ */
+export async function seedStatistics2027(): Promise<"created" | "exists"> {
+  const courseRef = db.collection("courses").doc(AP_STATISTICS_2027_ID);
+  const existing = await courseRef.get();
+  if (existing.exists) {
+    if (!isStatistics2027(existing.id, existing.data()!)) {
+      throw new Error("AP Statistics 2027 ID collision or incomplete metadata; refusing to overwrite");
+    }
+    const [lessons, notes] = await Promise.all([
+      courseRef.collection("lessons").get(), courseRef.collection("notes").get(),
+    ]);
+    const expectedLessons = AP_STATISTICS_2027.units.reduce((sum, unit) => sum + unit.lessons.length, 0);
+    const lessonIds = new Set(lessons.docs.map(doc => doc.id));
+    const noteIds = new Set(notes.docs.map(doc => doc.id));
+    if (lessonIds.size !== expectedLessons ||
+        Array.from({ length: expectedLessons }, (_, i) => `lesson${i + 1}`).some(id => !lessonIds.has(id)) ||
+        noteIds.size !== AP_STATISTICS_2027.units.length ||
+        AP_STATISTICS_2027.units.some(unit => !noteIds.has(`unit-${unit.unitNumber}`))) {
+      throw new Error("Existing AP Statistics 2027 edition has unexpected lessons or notes; refusing to overwrite");
+    }
+    return "exists";
+  }
+
+  const exam = AP_STATISTICS_2027;
+  const usedPlanets = new Set<string>();
+  const lessons = exam.units.flatMap(unit => unit.lessons.map(lesson => ({ lesson, unit })));
+  // One atomic write for catalog metadata and all content, below Firestore's 500 operation limit.
+  if (1 + lessons.length + exam.units.length > 500) throw new Error("Course edition exceeds batch limit");
+  const batch = db.batch();
+  const now = admin.firestore.FieldValue.serverTimestamp();
+  batch.create(courseRef, {
+    title: "AP Statistics (2027)",
+    description: "2027 exam edition. " + buildCourseDescription(exam),
+    subject: AP_STATISTICS_SUBJECT,
+    apSubject: AP_STATISTICS_SUBJECT,
+    courseType: "ap_catalog",
+    curriculumVersion: AP_STATISTICS_2027_VERSION,
+    tags: ["Math"],
+    createdBy: "system",
+    createdByName: "Lumi",
+    visibility: "Public",
+    hasEmbeddings: false,
+    mergedFlashcards: lessons.flatMap(({ lesson }) => lesson.flashcards),
+    summary: "",
+    unitCount: exam.units.length,
+    lessonCount: lessons.length,
+    savedCount: 0,
+    createdAt: now,
+    updatedAt: now,
+  });
+  lessons.forEach(({ lesson, unit }, index) => {
+    const number = index + 1;
+    batch.create(courseRef.collection("lessons").doc(`lesson${number}`),
+      buildLessonObject(lesson, number, unit, usedPlanets));
+  });
+  for (const unit of exam.units) {
+    if (!unit.note) throw new Error(`Missing AP Statistics unit note ${unit.unitNumber}`);
+    batch.create(courseRef.collection("notes").doc(`unit-${unit.unitNumber}`), {
+      unitNumber: unit.unitNumber, unitName: unit.unitName, content: unit.note, updatedAt: now,
+    });
+  }
+  // If concurrent runners race, create preconditions prevent any overwrite.
+  // Re-run safely after a collision; don't treat arbitrary failures as success.
+  await batch.commit();
+  return "created";
+}
+
 // ─── Seed ─────────────────────────────────────────────────────────────────────
 
-async function seed(updateExisting: boolean, subjectFilter?: string): Promise<void> {
+export async function seed(updateExisting: boolean, subjectFilter?: string): Promise<void> {
   let exams = getAllExams();
   if (subjectFilter) {
     exams = exams.filter(e => e.apSubject.toLowerCase().includes(subjectFilter.toLowerCase()));
@@ -281,6 +355,11 @@ async function seed(updateExisting: boolean, subjectFilter?: string): Promise<vo
   );
 
   for (const exam of exams) {
+    if (exam.apSubject === AP_STATISTICS_SUBJECT) {
+      const outcome = await seedStatistics2027();
+      console.log(`  AP Statistics 2027: ${outcome} (legacy edition untouched)`);
+      continue;
+    }
     const existingId = await findExistingCourseId(exam.apSubject);
 
     if (existingId && !updateExisting) {
@@ -298,8 +377,8 @@ async function seed(updateExisting: boolean, subjectFilter?: string): Promise<vo
 
 // ─── Delete all ap_catalog courses ───────────────────────────────────────────
 
-async function deleteAll(): Promise<void> {
-  console.log("🗑  Deleting all ap_catalog courses...\n");
+export async function deleteAll(): Promise<void> {
+  console.log("🗑  Deleting unprotected ap_catalog courses...\n");
 
   const snapshot = await db
     .collection("courses")
@@ -311,8 +390,14 @@ async function deleteAll(): Promise<void> {
     process.exit(0);
   }
 
+  let deleted = 0;
   for (const doc of snapshot.docs) {
     const data    = doc.data();
+    // Both Statistics editions can have saved users. Never delete them from this bulk tool.
+    if (data.apSubject === AP_STATISTICS_SUBJECT || doc.id === AP_STATISTICS_2027_ID) {
+      console.log(`  Skipping protected AP Statistics edition ${doc.id}`);
+      continue;
+    }
     const [lessons, notes] = await Promise.all([
       doc.ref.collection("lessons").get(),
       doc.ref.collection("notes").get(),
@@ -322,10 +407,11 @@ async function deleteAll(): Promise<void> {
     notes.docs.forEach((n)   => batch.delete(n.ref));
     await batch.commit();
     await doc.ref.delete();
+    deleted++;
     console.log(`  🗑  Deleted "${data.title ?? doc.id}" (${lessons.size} lessons, ${notes.size} notes)`);
   }
 
-  console.log(`\n✅ Deleted ${snapshot.size} ap_catalog course(s).`);
+  console.log(`\n✅ Deleted ${deleted} ap_catalog course(s).`);
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -344,7 +430,9 @@ async function main(): Promise<void> {
   process.exit(0);
 }
 
-main().catch((err) => {
-  console.error("❌ Script failed:", err);
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch((err) => {
+    console.error("❌ Script failed:", err);
+    process.exit(1);
+  });
+}

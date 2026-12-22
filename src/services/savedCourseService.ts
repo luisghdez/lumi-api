@@ -135,6 +135,20 @@ export async function createSharedSavedCourse(userId: string, courseId: string):
 
     if (courseType === "ap_catalog") {
       if (courseData?.apSubject !== undefined) savedDoc.apSubject = courseData.apSubject;
+      savedDoc.tags = courseData?.tags ?? [];
+      if (courseData?.curriculumVersion !== undefined) savedDoc.curriculumVersion = courseData.curriculumVersion;
+      // The AP catalog client calls POST on every open, including saved courses.
+      // Atomically create once per user/course ID; reopening or concurrent retries
+      // must not overwrite progress or increment the saved counter again.
+      await db.runTransaction(async transaction => {
+        const existing = await transaction.get(savedCourseRef);
+        // GET /lessons may have created a lastAttempt-only placeholder.
+        // Treat only a real enrollment as already saved.
+        if (existing.exists && existing.data()?.courseId === courseId && existing.data()?.progress) return;
+        transaction.set(savedCourseRef, savedDoc);
+        transaction.update(courseRef, { savedCount: admin.firestore.FieldValue.increment(1) });
+      });
+      return { id: savedCourseRef.id, lessonCount, hasEmbeddings, subject: subject || "Other" };
     }
 
     await savedCourseRef.set(savedDoc);
