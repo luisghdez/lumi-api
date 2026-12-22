@@ -2,7 +2,7 @@ import { FastifyRequest, FastifyReply } from "fastify";
 import { performance } from "node:perf_hooks";
 import { createFireStoreUser, deleteFireStoreUser, getUserProfile, updateFireStoreUser } from "../services/userService";
 import { checkStreakOnLogin } from "../services/streakService";
-import { updateFcmTokenForUser } from "../services/userService";
+import { removeFcmTokenForUser, updateFcmTokenForUser } from "../services/userService";
 import { getUserVideos } from "../services/videoService";
 import { getUsersSavedCoursesFromFirebase } from "../services/courseService";
 import { getFriends } from "../services/friendService";
@@ -79,20 +79,29 @@ export async function ensureUserExistsController(request: FastifyRequest, reply:
   
       // Extract the fields from the request body.
       // name, profilePicture, timezone, and hasCompletedOnboarding are allowed for updates.
-      const { name, profilePicture, timezone, hasCompletedOnboarding } = request.body as {
+      const { name, profilePicture, timezone, hasCompletedOnboarding, onboardingCourseIds } = request.body as {
         name?: string;
         profilePicture?: string;
         timezone?: string;
         hasCompletedOnboarding?: boolean;
+        onboardingCourseIds?: string[];
       };
+      if (hasCompletedOnboarding !== undefined && typeof hasCompletedOnboarding !== "boolean") {
+        return reply.status(400).send({ error: "Invalid hasCompletedOnboarding" });
+      }
+      if (onboardingCourseIds !== undefined &&
+          (!Array.isArray(onboardingCourseIds) || onboardingCourseIds.length > 20 ||
+           onboardingCourseIds.some(id => typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,100}$/.test(id)))) {
+        return reply.status(400).send({ error: "Invalid onboardingCourseIds" });
+      }
   
       // Validate that at least one field is provided.
-      if (!name && !profilePicture && !timezone && hasCompletedOnboarding === undefined) {
+      if (!name && !profilePicture && !timezone && hasCompletedOnboarding === undefined && onboardingCourseIds === undefined) {
         return reply.status(400).send({ error: "No update fields provided." });
       }
   
       // Update the Firestore user document using the service.
-      await updateFireStoreUser(user.uid, { name, profilePicture, timezone, hasCompletedOnboarding });
+      await updateFireStoreUser(user.uid, { name, profilePicture, timezone, hasCompletedOnboarding, onboardingCourseIds });
   
       reply.code(200).send({ message: "User profile updated successfully." });
     } catch (error) {
@@ -138,6 +147,26 @@ export async function updateFcmTokenController(request: FastifyRequest, reply: F
   } catch (error) {
     console.error("Error updating FCM token:", error);
     reply.code(500).send({ error: "Failed to update FCM token" });
+  }
+}
+
+export async function removeFcmTokenController(request: FastifyRequest, reply: FastifyReply) {
+  try {
+    const user = (request as any).user;
+    if (!user || !user.uid) {
+      return reply.status(401).send({ error: "Unauthorized" });
+    }
+
+    const { fcmToken } = (request.body ?? {}) as { fcmToken?: string };
+    if (!fcmToken) {
+      return reply.status(400).send({ error: "Missing FCM token" });
+    }
+
+    await removeFcmTokenForUser(user.uid, fcmToken);
+    reply.code(200).send({ message: "FCM token removed." });
+  } catch (error) {
+    console.error("Error removing FCM token:", error);
+    reply.code(500).send({ error: "Failed to remove FCM token" });
   }
 }
 

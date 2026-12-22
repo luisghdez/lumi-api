@@ -1,3 +1,4 @@
+import { LUNA_CHAT_OPTIONS } from "../config/lunaChatModel";
 import { FastifyRequest, FastifyReply } from "fastify";
 import { answerCourseQuestion, searchCourseContext } from "../services/ragService";
 import { createThread, getUserThreads, getThreadMessages, getThreadByCourseId, createMessageInThread, createImageThread, saveImageThreadResponse, addImageToThread, saveImageMessageResponse } from "../services/threadService";
@@ -104,7 +105,7 @@ export const createThreadController = async (
     writeObject({ type: "start", role: "assistant", ...(sources && { sources }) });
 
     const stream = await openai.chat.completions.create({
-      model: "gpt-4.1-mini",
+      ...LUNA_CHAT_OPTIONS,
       messages,
       stream: true,
     } as any);
@@ -343,9 +344,8 @@ export const createMessageController = async (
     writeObject({ type: "start", threadId, role: "assistant", ...(sources && { sources }) });
 
     const stream = await openai.chat.completions.create({
-      model: "gpt-4.1-mini",
+      ...LUNA_CHAT_OPTIONS,
       messages,
-      // temperature: courseId ? 0.2 : 0.7,
       stream: true,
     } as any);
 
@@ -468,7 +468,7 @@ export const createImageThreadController = async (
       writeObject({ type: "start", role: "assistant" });
 
       const stream = await openai.chat.completions.create({
-        model: "gpt-4.1-mini",
+        ...LUNA_CHAT_OPTIONS,
         messages,
         stream: true,
       } as any);
@@ -591,7 +591,7 @@ export const addImageToThreadController = async (
       writeObject({ type: "start", role: "assistant" });
 
       const stream = await openai.chat.completions.create({
-        model: "gpt-4.1-mini",
+        ...LUNA_CHAT_OPTIONS,
         messages,
         stream: true,
       } as any);

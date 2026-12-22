@@ -21,6 +21,8 @@ admin.auth().verifyIdToken = async token => {
   return { uid: token, email: token + '@example.invalid' };
 };
 const db = admin.firestore();
+// The synthetic users have no tokens; guard against accidentally calling real FCM.
+admin.messaging().sendEach = async () => { throw new Error("FCM must not be invoked in this test"); };
 const legacyContent = require('../src/data/apCatalog/generated/ap-statistics.json');
 const { AP_STATISTICS_2027, AP_STATISTICS_2027_ID: id } = require('../src/data/apCatalog/statisticsVersion');
 const { AP_CATALOG } = require('../src/data/apCatalog/unitCatalog');
@@ -53,6 +55,7 @@ const enroll = async (course, token='legacy-user') => {
 const complete = async (course, lesson, token='legacy-user') => {
   const res=await http('PATCH',`/saved-courses/${course}/lessons/${lesson}/complete`,token,{xp:10});
   assert.equal(res.statusCode,200,res.body);
+  return res.json();
 };
 async function snapshot(ref) {
   const doc=await ref.get(); return doc.data();
@@ -193,6 +196,29 @@ test('preview placeholder and concurrent first enrolls create real independent p
   assert.equal((await snapshot(current)).savedCount,3);
   assert.ok((await lessons(id,'new-user')).every(l=>!l.completed));
   assert.equal((await lessons(id,'legacy-user'))[1].completed,true);
+});
+test('activation analytics and XP remain independent by edition, but first completion is learner-level',async()=>{
+  const activationEvents=async(user,type)=>(await db.collection('analyticsEvents').where('userId','==',user).where('type','==',type).get()).docs.map(d=>d.data());
+  const legacySaveEvents=await activationEvents('legacy-user','course_saved');
+  assert.deepEqual(legacySaveEvents.map(e=>e.courseId).sort(),[oldId,id].sort());
+  assert.equal((await snapshot(saved('legacy-user',id))).curriculumVersion,2027);
+  assert.deepEqual((await snapshot(saved('legacy-user',id))).tags,['Math']);
+  const legacyCompletions=await activationEvents('legacy-user','lesson_completed');
+  assert.equal(legacyCompletions.length,2);
+  assert.equal(legacyCompletions.find(e=>e.courseId===oldId).isFirstLesson,true);
+  assert.equal(legacyCompletions.find(e=>e.courseId===id).isFirstLesson,false);
+  assert.equal((await complete(id,'lesson2')).xpAwarded,0);
+  assert.equal((await snapshot(db.collection('users').doc('legacy-user'))).xpCount,20);
+  assert.equal((await activationEvents('legacy-user','lesson_completed')).length,2);
+  assert.equal((await activationEvents('preview-user','course_saved')).length,1);
+  assert.equal((await activationEvents('new-user','course_saved')).length,1);
+  const first=await complete(id,'lesson4','new-user');
+  assert.equal(first.xpAwarded,10);
+  const retry=await complete(id,'lesson4','new-user');
+  assert.equal(retry.xpAwarded,0);
+  assert.equal((await activationEvents('new-user','lesson_completed')).filter(e=>e.isFirstLesson).length,1);
+  assert.equal((await snapshot(db.collection('users').doc('new-user'))).xpCount,10);
+  assert.deepEqual((await snapshot(saved('legacy-user',oldId))).progress,oldProgress);
 });
 test('reseed, update and bulk-delete guard cannot reset or remove either Statistics edition',async()=>{
   const meta=await snapshot(current);

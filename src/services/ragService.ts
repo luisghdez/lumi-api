@@ -1,3 +1,4 @@
+import { LUNA_CHAT_OPTIONS } from "../config/lunaChatModel";
 import OpenAI from "openai";
 import { qdrant } from "./qdrant";
 import { EMBED_DIM } from "./embedAndChunk";
@@ -121,9 +122,8 @@ export async function answerCourseQuestion(
   messages.push({ role: "user", content: question });
 
   const completion = await openai.chat.completions.create({
-    model: "gpt-4.1-mini",
+    ...LUNA_CHAT_OPTIONS,
     messages,
-    // temperature: 0.2,
   });
 
   const answer = completion.choices?.[0]?.message?.content || "";

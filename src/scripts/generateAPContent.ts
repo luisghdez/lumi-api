@@ -24,6 +24,7 @@
  */
 
 import "../config/firebaseConfig";
+import { LUNA_CHAT_MODEL, LUNA_CHAT_OPTIONS } from "../config/lunaChatModel";
 import * as fs from "fs";
 import * as path from "path";
 import OpenAI from "openai";
@@ -40,8 +41,8 @@ dotenv.config();
 const GENERATED_DIR = path.join(__dirname, "../data/apCatalog/generated");
 const CONCURRENCY   = 4;
 
-// Default model — override with --model flag, e.g. --model gpt-4.1
-const DEFAULT_MODEL = "gpt-4.1-mini";
+// The caller can still override the default via --model.
+const DEFAULT_MODEL = LUNA_CHAT_MODEL;
 
 const STEM_DEFAULT_SUBJECTS = [
   "AP Chemistry",
@@ -101,7 +102,7 @@ Requirements:
 - Avoid trivial or overly basic questions — target AP exam difficulty.`;
 
   const completion = await openai.chat.completions.parse({
-    model,
+    ...(model === LUNA_CHAT_MODEL ? LUNA_CHAT_OPTIONS : { model }),
     messages: [
       { role: "system", content: "You generate structured AP exam study content. All content must be factually accurate and AP-level." },
       { role: "user",   content: prompt },
@@ -162,14 +163,14 @@ FORMATTING RULES:
 - Total length: 600–1200 words.`;
 
   const createParams: OpenAI.Chat.ChatCompletionCreateParamsNonStreaming = {
-    model,
+    ...(model === LUNA_CHAT_MODEL ? LUNA_CHAT_OPTIONS : { model }),
     messages: [
       { role: "system", content: "You create highly visual, structured AP study guides in Markdown. Use tables, Mermaid diagrams, LaTeX, and clear section structure. Be concise but thorough." },
       { role: "user",   content: prompt },
     ],
   };
-  // gpt-5 only accepts the default temperature; all other models accept 0.3
-  if (!model.startsWith("gpt-5")) {
+  // Preserve custom sampling for legacy model overrides only.
+  if (!/^gpt-[56](?:[.-]|$)/.test(model)) {
     createParams.temperature = 0.3;
   }
   const response = await openai.chat.completions.create(createParams);

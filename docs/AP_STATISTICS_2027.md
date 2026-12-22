@@ -17,6 +17,9 @@ The checked-in `src/data/apCatalog/ap-statistics-2027.json` is curated, uses ori
 | Quantitative inference | lesson20–lesson24 | 4.1–4.5: sampling means, intervals and tests; paired differences; 4.6–4.10: independent means and inference |
 | Regression | lesson25–lesson27 | 5.1–5.5: scatterplots, correlation, linear model, residuals, least squares |
 
+## Integration with activation analytics (#28)
+Use the shared transactional enrollment path from #28 rather than a separate AP-only path. The course version and tags are preserved with each new enrollment; retrying the same save or completion cannot double-increment the saved count, emit a second activation event or award XP twice. Legacy and new progress remain separate by course ID, but the first-lesson milestone is learner-level. Existing users who already completed a legacy lesson do not count as newly activated when joining the 2027 version.
+
 ## Safe rollout
 1. Merge/deploy this backend before seeding. The existing AP catalog endpoint keeps serving legacy AP Statistics until the new edition is present. The client uses the returned course ID and unit count, so no app model/schema change is required for selecting the new version. Native UI still needs a staging smoke test.
 2. Review content and verify the target Firebase project explicitly. From source using the normal Firebase credential setup for **staging first**, run:
@@ -31,7 +34,7 @@ The checked-in `src/data/apCatalog/ap-statistics-2027.json` is curated, uses ori
 4. Only after approval and the same checks in staging, run the targeted command against the verified production project. No automatic seed on deploy. If activation must be rolled back after enrollments, revert the catalog selection to legacy in a forward fix while retaining both course IDs and progress. Do not delete the version or reuse its lesson IDs. Any future materially changed edition requires a new course ID and version selection rule.
 
 ## Repeatable local test
-Use a fresh, disposable Firestore emulator (official Firestore emulator 1.20.2, Java 21); no production credentials. Start it on the loopback interface:
+Use a fresh, disposable Firestore emulator (official Firestore emulator 1.20.2, Java 21); no production credentials. Start it on the loopback interface; use a separate isolated project from the activation emulator suite:
 ```sh
 java -jar cloud-firestore-emulator-v1.20.2.jar --host 127.0.0.1 --port 8687 \
   --project_id demo-lumi-apstats --single_project_mode true --single_project_mode_error true

@@ -27,7 +27,8 @@ export const extractTextFromImage = async (
   const dataUrl = `data:${mimeType};base64,${base64Image}`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-4.1-nano",
+    model: "gpt-6-luna",
+    reasoning_effort: "none",
     messages: [
       {
         role: "user",
