@@ -21,7 +21,7 @@ global.fetch = async (url, init) => {
   return Response.json(next.body, { status: next.status });
 };
 after(() => { global.fetch = originalFetch; });
-beforeEach(() => { requests.length = responses.length = 0; });
+beforeEach(() => { requests.length = responses.length = 0; delete process.env.REVIEW_ASSESSMENT_MODEL; });
 
 function fakeModule(path, exports) {
   const filename = require.resolve(path);
@@ -30,12 +30,16 @@ function fakeModule(path, exports) {
 fakeModule("../dist/middleware/authUser", {
   authenticateUser: async (request) => { request.user = { uid: "synthetic-test" }; },
 });
+fakeModule("../dist/services/audioCacheService", {
+  storeAudio: async () => {}, retrieveAudio: async () => undefined, deleteAudio: async () => {},
+});
 fakeModule("../dist/services/textToSpeechService", {
   generateTtsAudioBuffer: async () => Buffer.from("synthetic audio"),
   generateElevenLabsTtsAudioBuffer: async () => Buffer.from("synthetic fallback"),
 });
 const reviewRoutes = require("../dist/routes/reviewRoutes").default;
-const { gradeReview, generateFeedback } = require("../dist/services/reviewService");
+const { assessReview } = require("../dist/services/reviewService");
+const { assessTalkLessonTurn } = require("../dist/services/talkTurnAssessment");
 const { extractTextFromImage } = require("../dist/services/visionService");
 
 function reply(content) {
@@ -75,8 +79,7 @@ test("POST /review serializes grading and feedback; preserves score, text and se
   const app = fastify();
   t.after(() => app.close());
   await app.register(reviewRoutes);
-  reply(JSON.stringify({ score: 100, reasoning: "Core idea captured" }));
-  reply(JSON.stringify({ feedbackMessage: "Correct! What makes an acid strong?" }));
+  reply(JSON.stringify({ score: 100, feedbackMessage: "Correct! What makes an acid strong?" }));
   const terms = [
     { term: "Base", definition: "A proton acceptor", score: 20 },
     { term: "Acid", definition: "A proton donor", score: 0 },
@@ -93,24 +96,79 @@ test("POST /review serializes grading and feedback; preserves score, text and se
   assert.match(sessionId, /^[0-9a-f-]{36}$/);
   assert.deepEqual(updatedTerms, [ { ...terms[0], score: 100 }, terms[1] ]);
   assert.equal(feedbackMessage, "Correct! What makes an acid strong?");
-  assert.equal(requests.length, 2);
-  checkStructured(requests[0], "gradingResponse", 150, ["score", "reasoning"]);
-  checkStructured(requests[1], "feedbackResponse", 200, ["feedbackMessage"]);
+  assert.equal(requests.length, 1);
+  checkStructured(requests[0], "reviewAssessment", 250, ["score", "feedbackMessage"]);
   assert.deepEqual(requests[0].messages.slice(1).map(({ role }) => role), ["assistant", "user"]);
-  assert.match(requests[1].messages[0].content, /guiding question about "Acid"/);
+  assert.match(requests[0].messages[0].content, /"Acid"/);
 });
 
-test("review services preserve their error fallbacks after upstream rejection", async () => {
+const args = {
+  transcript: "A proton acceptor", focusTerm: "Base", focusDefinition: "A proton acceptor",
+  conversationHistory: [], currentScore: 20, attemptNumber: 2, terms: [],
+};
+const topic = { term: "Base", definition: "A proton acceptor", score: 20, attempts: 1, status: "active" };
+
+test("atomic review preserves score and feedback fallback after rejection", async () => {
   reject();
-  reject();
-  const args = {
-    focusTerm: "Base", focusDefinition: "A proton acceptor", conversationHistory: [],
-    currentScore: 20, score: 20, attemptNumber: 2, terms: [],
-  };
-  assert.deepEqual(await gradeReview(args), { score: 20, reasoning: "Error occurred during grading" });
-  assert.deepEqual(await generateFeedback(args), { feedbackMessage: "Great effort! Let's keep moving forward." });
-  assert.equal(requests.length, 2);
+  const result = await assessReview(args);
+  assert.equal(result.score, 20);
+  assert.match(result.feedbackMessage, /try explaining/);
+  assert.equal(result.telemetry.usedFallback, true);
+  assert.equal(result.telemetry.model, "gpt-6-luna");
+  assert.equal(requests.length, 1);
+  checkModel(requests[0]);
+});
+
+test("atomic review never rounds partial mastery up or reduces stored score", async () => {
+  reply(JSON.stringify({ score: 99.9, feedbackMessage: "Almost." }));
+  assert.equal((await assessReview(args)).score, 99);
+  reply(JSON.stringify({ score: 3, feedbackMessage: "Try again." }));
+  assert.equal((await assessReview(args)).score, 20);
+  requests.forEach(r => checkStructured(r, "reviewAssessment", 250, ["score", "feedbackMessage"]));
+});
+
+test("retired environment or explicit evaluation override migrates to Luna", async () => {
+  process.env.REVIEW_ASSESSMENT_MODEL = "gpt-4.1-nano";
+  reply(JSON.stringify({ score: 80, feedbackMessage: "Good." }));
+  assert.equal((await assessReview(args)).telemetry.model, "gpt-6-luna");
+  reply(JSON.stringify({ score: 80, feedbackMessage: "Good." }));
+  assert.equal((await assessReview({...args,model:"gpt-4.1-nano-2025-04-14"})).telemetry.model, "gpt-6-luna");
   requests.forEach(checkModel);
+});
+
+test("supported assessment model override retains prior sampling behavior", async () => {
+  reply(JSON.stringify({ score: 80, feedbackMessage: "Good." }));
+  await assessReview({...args,model:"gpt-5.6-luna"});
+  assert.equal(requests[0].model, "gpt-5.6-luna");
+  assert.equal("temperature" in requests[0], false);
+  reply(JSON.stringify({ score: 80, feedbackMessage: "Good." }));
+  await assessReview({...args,model:"gpt-4.1"});
+  assert.equal(requests[1].model, "gpt-4.1");
+  assert.equal(requests[1].temperature, 0.4);
+});
+
+test("continuous Talk classification uses Luna with unchanged structured contract", async () => {
+  for (const kind of ["answer", "question", "unclear"]) {
+    const expected = { kind, score: kind === "answer" ? 100 : 20, feedback: "Keep going." };
+    reply(JSON.stringify(expected));
+    assert.deepEqual(await assessTalkLessonTurn(topic, "test transcript"), expected);
+  }
+  assert.equal(requests.length, 3);
+  requests.forEach(r => checkStructured(r, "talkLessonTurn", 350, ["kind","score","feedback"]));
+});
+
+test("Talk respects migrated retired override, supported override, and throws provider errors", async () => {
+  process.env.REVIEW_ASSESSMENT_MODEL = "gpt-4.1-nano";
+  reply(JSON.stringify({kind:"question",score:20,feedback:"Hint."}));
+  await assessTalkLessonTurn(topic,"hint?");
+  checkModel(requests[0]);
+  process.env.REVIEW_ASSESSMENT_MODEL = "gpt-5.6-luna";
+  reply(JSON.stringify({kind:"answer",score:100,feedback:"Good."}));
+  await assessTalkLessonTurn(topic,"correct");
+  assert.equal(requests[1].model,"gpt-5.6-luna");
+  assert.equal("temperature" in requests[1],false);
+  reject();
+  await assert.rejects(assessTalkLessonTurn(topic,"test"), /fixture rejection/);
 });
 
 test("OCR serializes original buffered image as a PNG data URL and returns provider text", async () => {
