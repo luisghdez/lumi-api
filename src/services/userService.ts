@@ -14,39 +14,43 @@ interface UserProfileData {
     profilePicture?: string;
     timezone?: string;
     hasCompletedOnboarding?: boolean;
+    onboardingCourseIds?: string[];
+    onboardingCompletedAt?: Date;
   }
 
 export async function createFireStoreUser(uid: string, data: UserProfileData) {
     try {
       const userRef = db.collection("users").doc(uid);
-      const docSnap = await userRef.get();
-      
-      if (!docSnap.exists) {
-        // Create a new doc for this user if it doesn't exist
-        await userRef.set({
-          email: data.email || "",
-          name: data.name || "",
-          emailLower: data.email?.toLowerCase() || "",
-          nameLower: data.name?.toLowerCase() || "",
-          profilePicture: data.profilePicture || "default",
-          timezone: data.timezone || "UTC",
-          hasCompletedOnboarding: data.hasCompletedOnboarding ?? false,
+      await db.runTransaction(async tx => {
+        const docSnap = await tx.get(userRef);
+        if (!docSnap.exists) {
+          // Create a new doc for this user if it doesn't exist
+          tx.create(userRef, {
+            email: data.email || "",
+            name: data.name || "",
+            emailLower: data.email?.toLowerCase() || "",
+            nameLower: data.name?.toLowerCase() || "",
+            profilePicture: data.profilePicture || "default",
+            timezone: data.timezone || "UTC",
+            hasCompletedOnboarding: data.hasCompletedOnboarding ?? false,
+            onboardingCourseIds: [],
+
+            // New fields for freemium control
+            isPremium: false,
+            courseSlotsUsed: 0,
+            maxCourseSlots: 2,
   
-          // New fields for freemium control
-          isPremium: false,
-          courseSlotsUsed: 0,
-          maxCourseSlots: 2,
-  
-          // Gamification
-          xpCount: 0,
-          streakCount: 0,
-          createdAt: new Date().toISOString(),
-        });
-        console.log(`✅ Created user doc for UID: ${uid}`);
-      } else {
-        console.log(`ℹ️ User doc for UID: ${uid} already exists. No action taken.`);
-        // (Optional) You could update any missing fields if needed
-      }
+            // Gamification
+            xpCount: 0,
+            streakCount: 0,
+            createdAt: new Date().toISOString(),
+          });
+          console.log(`✅ Created user doc for UID: ${uid}`);
+        } else {
+          console.log(`ℹ️ User doc for UID: ${uid} already exists. No action taken.`);
+          // (Optional) You could update any missing fields if needed
+        }
+      });
     } catch (error) {
       console.error("🔥 Error in ensureUserExists:", error);
       throw error;
@@ -87,6 +91,10 @@ export async function createFireStoreUser(uid: string, data: UserProfileData) {
       }
       if (data.hasCompletedOnboarding !== undefined) {
         updateData.hasCompletedOnboarding = data.hasCompletedOnboarding;
+        if (data.hasCompletedOnboarding) updateData.onboardingCompletedAt = new Date();
+      }
+      if (data.onboardingCourseIds !== undefined) {
+        updateData.onboardingCourseIds = data.onboardingCourseIds;
       }
   
       await userRef.update(updateData);
@@ -96,7 +104,7 @@ export async function createFireStoreUser(uid: string, data: UserProfileData) {
       throw error;
     }
   }
-  
+
 
   export async function deleteFireStoreUser(uid: string): Promise<void> {
     try {
@@ -169,4 +177,4 @@ export async function createFireStoreUser(uid: string, data: UserProfileData) {
       await userRef.update({ fcmToken: admin.firestore.FieldValue.delete() });
     }
   }
-  
+
